@@ -1,0 +1,87 @@
+
+@using ClassMate.Data
+
+<div class="card p-3 mb-3">
+    <h3 class="h5">Search and Filter Assignments</h3>
+
+    <div class="mb-3">
+        <label class="form-label" for="assignment-search">
+            Search by title
+        </label>
+        <input id="assignment-search"
+               class="form-control"
+               placeholder="Search assignments..."
+               @bind="Filter.SearchText"
+               @bind:event="oninput"
+               @bind:after="NotifyChanged" />
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Course</label>
+            <select class="form-select"
+                    @bind="Filter.CourseId"
+                    @bind:after="NotifyChanged">
+                <option value="">All courses</option>
+                @foreach (var course in Courses)
+                {
+                    <option value="@course.Id">@course.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Priority</label>
+            <select class="form-select"
+                    @bind="Filter.SelectedPriority"
+                    @bind:after="NotifyChanged">
+                <option value="">All priorities</option>
+                <option value="@Priority.High">High</option>
+                <option value="@Priority.Medium">Medium</option>
+                <option value="@Priority.Low">Low</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <select class="form-select"
+                    @bind="Filter.Status"
+                    @bind:after="NotifyChanged">
+                <option value="All">All</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+            </select>
+        </div>
+    </div>
+
+    @if (Filter.IsActive)
+    {
+        <div class="mt-3">
+            <button type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    @onclick="ClearFilters">
+                Clear filters
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public AssignmentFilter Filter { get; set; } = null!;
+
+    [Parameter]
+    public List<Course> Courses { get; set; } = [];
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private Task NotifyChanged()
+        => OnChanged.InvokeAsync();
+
+    private async Task ClearFilters()
+    {
+        Filter.Clear();
+        await NotifyChanged();
+    }
+}
