@@ -2,40 +2,40 @@
 @using ClassMate.Data
 
 <div class="card mt-3 p-3">
-    <h3>@(IsEditing ? "Edit Course" : "New Course")</h3>
+    <h2 class="h3">@(IsEditing ? "Edit Course" : "New Course")</h2>
 
     <div class="mb-3">
-        <label class="form-label">Course Name *</label>
-        <input class="form-control"
+        <label for="course-name" class="form-label">Course Name *</label>
+        <input id="course-name" class="form-control"
                placeholder="e.g. Web Development"
                @bind="CourseModel.Name" />
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Course Code</label>
-        <input class="form-control"
+        <label for="course-code" class="form-label">Course Code</label>
+        <input id="course-code" class="form-control"
                placeholder="e.g. CSE 325"
                @bind="CourseModel.Code" />
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Instructor</label>
-        <input class="form-control"
+        <label for="course-instructor" class="form-label">Instructor</label>
+        <input id="course-instructor" class="form-control"
                placeholder="e.g. Professor Smith"
                @bind="CourseModel.Instructor" />
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Course Color</label>
-        <input type="color"
+        <label for="course-color" class="form-label">Course Color</label>
+        <input id="course-color" type="color"
                class="form-control form-control-color"
                @bind="CourseModel.Color" />
     </div>
 
     <div class="row mb-3">
         <div class="col-md-6">
-            <label class="form-label">Semester</label>
-            <select class="form-select"
+            <label for="course-semester" class="form-label">Semester</label>
+            <select id="course-semester" class="form-select"
                     @bind="CourseModel.Semester">
                 <option value="Spring">Spring</option>
                 <option value="Summer">Summer</option>
@@ -45,8 +45,8 @@
         </div>
 
         <div class="col-md-6">
-            <label class="form-label">Year</label>
-            <input type="number"
+            <label for="course-year" class="form-label">Year</label>
+            <input id="course-year" type="number"
                    class="form-control"
                    min="2000"
                    max="2100"
