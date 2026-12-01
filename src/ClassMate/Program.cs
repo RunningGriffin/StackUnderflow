@@ -20,6 +20,7 @@ builder.Services.AddScoped<ScheduleService>();
 builder.Services.AddScoped<ReminderService>();
 
 builder.Services.AddScoped<ClassMate.Services.CourseService>();
+builder.Services.AddScoped<ClassMate.Services.DashboardService>();
 
 
 builder.Services.AddAuthentication(options =>
