@@ -1,3 +1,6 @@
+using ClassMate.Data;
+using Microsoft.EntityFrameworkCore;
+
 
 namespace ClassMate.Services;
 
@@ -9,4 +12,67 @@ public class DashboardService
     {
         _scopeFactory = scopeFactory;
     }
+
+    public async Task<DashboardSummary> GetSummaryAsync(string userId, DateTime today)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var db = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+        today = today.Date;
+        var tomorrow = today.AddDays(1);
+        var in7days = today.AddDays(8);
+
+
+        var courses = await db.Courses
+        .AsNoTracking()
+        .Where(c => c.UserId == userId && !c.IsArchived)
+        .OrderBy(c => c.Name)
+        .Select(c => new CourseProgress(
+            c.Id,
+            c.Name,
+            c.Color,
+            c.Semester,
+            c.Year,
+            c.Assignments.Count(a => a.Completed),
+            c.Assignments.Count()))
+        .ToListAsync();
+
+        var dueToday = await db.Assignments
+        .AsNoTracking()
+        .Where(a => a.UserId == userId &&
+                    a.DueDate >= today &&
+                    a.DueDate < tomorrow)
+        .OrderBy(a => a.Priority)
+        .ThenBy(a => a.Title)
+        .Select(a => new AssignmentItem(
+            a.Id,
+            a.Title,
+            a.Course.Name,
+            a.Priority,
+            a.Completed,
+            a.DueDate))
+            .ToListAsync();
+
+        var dueIn7days = await db.Assignments
+        .AsNoTracking()
+        .Where(a => a.UserId == userId &&
+                    a.DueDate >= tomorrow &&
+                    a.DueDate < in7days)
+        .OrderBy(a => a.DueDate)
+        .ThenBy(a => a.Priority)
+        .ThenBy(a => a.Title)
+        .Select(a => new AssignmentItem(
+            a.Id,
+            a.Title,
+            a.Course.Name,
+            a.Priority,
+            a.Completed,
+            a.DueDate))
+            .ToListAsync();
+
+
+        return new DashboardSummary(courses, dueToday, dueIn7days);
+    }
 }
+

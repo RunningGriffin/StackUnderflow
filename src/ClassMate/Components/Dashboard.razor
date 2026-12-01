@@ -1,11 +1,29 @@
 @inject ClassMate.Services.DashboardService DashboardService
 @inject ClassMate.Services.CurrentUser CurrentUser
+@inject ClassMate.Services.UserClock Clock
+
+
+@if (summary is null)
+{
+    <p>Loading...</p>
+}
+
+else{
 
 <div class="row g-3 mb-3 mt-3">
     <div class="col-12 col-lg-6">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5">Assignments due today</h2>
+                <ul>
+                @foreach(var item in summary.DueToday)
+                {
+                    <li>@item.Title - @item.CourseName <br />
+                    <PriorityBadge Priority="item.Priority"/></li>
+
+                        
+                }
+                </ul>
             </div>
         </div>
     </div>
@@ -13,6 +31,15 @@
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5">Due in next 7 days</h2>
+                <ul>
+                @foreach(var item in summary.DueIn7Days)
+                {
+                    <li>@item.Title - @item.CourseName <br />
+                    <PriorityBadge Priority="item.Priority" /> @item.DueDate.ToString("ddd, MMM d")</li>
+                        
+                }
+                </ul>
+
             </div>
         </div>
     </div>
@@ -20,12 +47,33 @@
 
 <h2 class="h5">My courses</h2>
 
+@foreach(var course in summary.Courses)
+{
+    <h3 class="h5">@course.Name</h3>
+
+    <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p>
+}
+
 <div class="card">
     <div class="card-body">
         <h2 class="h5">Study hours this week</h2>
     </div>
 </div>
-
+}
 @code {
+    private DashboardSummary? summary;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await Clock.InitializeAsync();
+        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        summary = await DashboardService.GetSummaryAsync(userId, Clock.Today);
+        StateHasChanged();
+    }
 
 }

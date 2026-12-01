@@ -1,0 +1,6 @@
+using ClassMate.Data;
+namespace ClassMate.Services;
+
+public sealed record CourseProgress(int CourseId, string Name, string Color, string Semester, int Year, int AssignmentsDone, int AssignmentsTotal);
+public sealed record AssignmentItem(int Id, string Title, string CourseName, Priority Priority, bool Completed, DateTime DueDate);
+public sealed record DashboardSummary(List<CourseProgress> Courses, List<AssignmentItem> DueToday, List<AssignmentItem> DueIn7Days);
