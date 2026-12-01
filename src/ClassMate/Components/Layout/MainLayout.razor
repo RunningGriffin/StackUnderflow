@@ -1,4 +1,8 @@
 ﻿@inherits LayoutComponentBase
+@inject ClassMate.Services.ThemeService ThemeService
+@inject Microsoft.JSInterop.IJSRuntime JS
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
+
 
 <div class="page">
     <div class="sidebar">
@@ -21,3 +25,38 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            string themeName = "light";
+
+            if (authState.User.Identity?.IsAuthenticated == true)
+            {
+                //get's logged in student's saved theme
+                var savedTheme = await ThemeService.GetThemeAsync();
+
+                if (savedTheme == ClassMate.Data.Theme.Dark)
+                {
+                    themeName = "dark";
+                }
+                else
+                {
+                    themeName = "light";
+                }
+            }
+            else
+            {
+                //lightmode is default if no one is logged in/if theme hasn't been chosen
+                themeName = "light";
+            }
+            //has js apply the theme
+            await JS.InvokeVoidAsync("applyTheme", themeName);
+        }
+    }
+}
