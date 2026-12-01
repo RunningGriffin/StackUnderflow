@@ -46,14 +46,50 @@ Sign in to manage your courses and assignments.
 
 ### Course Management
 
+**Course Management:** Allows user to add, view, edit, delete, and archive their courses.
+
+All course management features require the student to be logged in.
+
+**Features:**
 - Add a course with a name, course code, instructor, color, semester, and year.
 - View active and archived courses.
 - Edit or delete an active course.
 - Archive a course to move it out of the active list while keeping its information.
-  Restore it when you want it back in the active list.
+-Restore course to add back into active courses
 
-To add a course, open **Courses**, select **+**, enter the course information,
-and save. The course name is required.
+**How to Use:**
+1.To add a course, open **Courses**, select **+**, enter the course information, and save.
+2. Use the edit, delete, or archive/restore buttons to manage created course.
+
+**Validation:**
+-Course Name: required
+-User Logged In: required
+
+
+### Note Management
+
+**Note Management:** Allows user to add, view, edit, and delete their notes. It allows user to filter notes by course and be able to access notes in the course page. 
+
+All course management features require the student to be logged in.
+
+**Features:**
+-Add Note: Add note title, content, and select related course.
+-View Notes: View notes already added. Expand note to see notes longer than 100 characters. Notes are available to view when in course tab.
+-Filter Notes: Filter notes by course.
+-Edit Notes: Be able to edit any note. User can change any of the features (ex:title, content, course)
+-Delete Notes: Delete any note that is created. 
+
+**How to Use:** 
+1.Navigate to Notes page.
+2.Select the option to add new note (circle with "+")
+3.Enter note information and push save.
+4.View the course below.
+5.Use the available edit, or delete buttons to manage created notes.
+
+**Validation:**
+-Note Title: Required
+-Note Course Selection: Required
+-Note Management: Checks to see if user is logged in.
 
 ### Assignment Management
 
@@ -126,10 +162,6 @@ Students can set a weekly study-hours goal and log the hours they study.
 
 Students can see their assignment deadlines and study sessions in one calendar so they can plan their week or month
 
-### Features
- 1. Course Management: Allows user to add, view, edit, delete, and archive their courses.
-
-    Notes: All of these are only available while user is logged in
 1. Open Calendar from the sidebar and choose Week or Month
 2. Use Previous and Next to move between weeks or months. Select Today to return to the current week or month
 3. Click assignment or study session to expand its details. Each item displays its course name and color
@@ -143,33 +175,32 @@ Students can choose how far in advance they see reminders so they can prepare fo
 1. Open Settings and choose 1 hour, 3 hours, 1day, or 2 days before the event. The default is 1 day
 2. Click Save settings, then Home. The Upcoming reminders section shows the assignments and study sessions within that time window
 
-2. Note Management: Allows user to add, view, edit, and delete their notes. It allows user to filter notes by course and be able to access notes in the course page. 
-
-   Notes: All of these are only available while user is logged in
-
-    Features: 
-    -Add Note: Add note title, content, and select related course.
-    -View Notes: View notes already added. Expand note to see notes longer than 100 characters. Notes are available to view when in course tab.
-    -Filter Notes: Filter notes by course.
-    -Edit Notes: Be able to edit any note. User can change any of the features (ex:title, content, course)
-    -Delete Notes: Delete any note that is created. 
-
-    How to Use: 
-    1.Navigate to Notes page.
-    2.Select the option to add new note (circle with "+")
-    3.Enter note information and push save.
-    4.View the course below.
-    5.Use the available edit, or delete buttons to manage created notes.
-
-    Validation:
-    -Note Title: Required
-    -Note Course Selection: Required
-    -Note Management: Checks to see if user is logged in.
-
-
-
 Study session reminders use the scheduled start time. For reminders, an assignment is due at 11:59 p.m. on its due date in local time.
 Rescheduling an item updates its reminder. Marking as assignment complete removes it from upcoming reminders.
+
+### Theme Selector
+
+**Theme Selector:** allows the logged in user to choose which theme they would like to use, whether dark or light, and saves that preference.
+
+**Features:**
+-Button for light theme
+-Button for dark theme
+-Defaults to light if none is chosen
+
+**How to Use:**
+1. Login as user.
+2. Go to settings tab in the menu.
+3. Go to the appearance section.
+4. Choose theme (light/dark)
+5. Saves automatically
+
+**Validation:**
+-User Logged In: Required
+
+
+### Navigation and Branding
+
+
 
 ## Deployment
 
