@@ -57,6 +57,14 @@ else{
 <div class="card">
     <div class="card-body">
         <h2 class="h5">Study hours this week</h2>
+            @if (summary.Goal.Goal == 0)
+            {
+                <p>You still need to set a study hours goal for this week</p>
+            }
+            else
+            {
+                 <p>You already did @summary.Goal.Achieved.ToString("0.#") of your @summary.Goal.Goal.ToString("0.#")  hours goal for this week</p>
+            }
     </div>
 </div>
 }

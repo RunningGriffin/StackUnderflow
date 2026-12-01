@@ -24,6 +24,8 @@ public class DashboardService
         today = today.Date;
         var tomorrow = today.AddDays(1);
         var in7days = today.AddDays(8);
+        var weekStart = StartOfWeek(today);
+        var weekEnd = weekStart.AddDays(7);
 
 
         var courses = await db.Courses
@@ -73,8 +75,27 @@ public class DashboardService
             a.DueDate))
             .ToListAsync();
 
+        var hoursThisWeek = await db.StudyLogs
+        .AsNoTracking()
+        .Where(s => s.UserId == userId &&
+                s.DateOfLog >= weekStart &&
+                s.DateOfLog < weekEnd)
+        .SumAsync(s => (double?)s.Hours) ?? 0;
 
-        return new DashboardSummary(courses, dueToday, dueIn7days);
+        var goalThisWeek = await db.UsersSettings
+        .AsNoTracking()
+        .Where(s => s.UserId == userId)
+        .Select(s => s.HourWeeklyTimeGoal)
+        .FirstOrDefaultAsync();
+
+        return new DashboardSummary(courses, dueToday, dueIn7days, new WeeklyGoal(hoursThisWeek, goalThisWeek));
+    }
+
+    public static DateTime StartOfWeek(DateTime date)
+    {
+        int daysSinceMonday = ((int)date.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+
+        return date.AddDays(-daysSinceMonday);
     }
 }
 
