@@ -2,93 +2,101 @@
 @inject ClassMate.Services.CurrentUser CurrentUser
 @inject ClassMate.Services.UserClock Clock
 
+<div class="dashboard">
 
 @if (summary is null)
 {
     <p>Loading...</p>
 }
-
-else{
-
-<div class="row g-3 mb-3 mt-3">
-    <div class="col-12 col-lg-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">Assignments due today</h2>
-                <ul>
-                @foreach(var item in summary.DueToday)
-                {
-                    <li>@item.Title - @item.CourseName <br />
-                    <PriorityBadge Priority="item.Priority"/></li>
-
-                        
-                }
-                </ul>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-lg-6">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5">Due in next 7 days</h2>
-                <ul>
-                @foreach(var item in summary.DueIn7Days)
-                {
-                    <li>@item.Title - @item.CourseName <br />
-                    <PriorityBadge Priority="item.Priority" /> @item.DueDate.ToString("ddd, MMM d")</li>
-                        
-                }
-                </ul>
-
-            </div>
-        </div>
-    </div>
-</div>
-
-<h2 class="h5">My courses</h2>
-
-<div class="row g-3 mb-3 mt-3">
-@foreach(var course in summary.Courses)
-{      
-     <div class="col-12 col-lg-6">
-        <div class="card h-100">
-            <div class="card-body">
-    
-    <h3 class="h5">@course.Name</h3>
-
-    <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p> 
-
-    <div class="progress mb-2" role="progressbar" style="height: 1.75rem;"
-                 aria-label="Assignments done for this course "
-                 aria-valuenow="@course.Percent" aria-valuemin="0" aria-valuemax="100">
-                <div class="progress-bar"
-                     style="width: @(Math.Min(course.Percent, 100))%;">
-                    @course.Percent%
+else
+{
+    <div class="row g-3 mb-3 mt-3">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Assignments due today</h2>
+                    
+                        @if (summary.DueToday.Count == 0) {
+                            <p>Nothing due today</p>
+                        }
+                        else {
+                        <ul>
+                        @foreach (var item in summary.DueToday)
+                        {
+                            <li>
+                                @item.Title - @item.CourseName <br />
+                                <PriorityBadge Priority="item.Priority" />
+                            </li>
+                        }
+                         </ul>
+                        }
+                   
                 </div>
             </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Due in next 7 days</h2>
+                    <ul>
+                        @foreach (var item in summary.DueIn7Days)
+                        {
+                            <li>
+                                @item.Title - @item.CourseName <br />
+                                <PriorityBadge Priority="item.Priority" /> @item.DueDate.ToString("ddd, MMM d")
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
-            </div>
-            </div>
-}
-  </div>
+        </div>
+    </div>
 
-<div class="card">
-    <div class="card-body">
-        <h2 class="h5">Study hours this week</h2>
+    <h2 class="h5">My courses</h2>
+
+    <div class="row g-3 mb-3 mt-3">
+        @foreach (var course in summary.Courses)
+        {
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h5">@course.Name</h3>
+
+                        <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p>
+
+                        <div class="progress mb-2" role="progressbar"
+                             aria-label="Assignments done for this course "
+                             aria-valuenow="@course.Percent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar"
+                                 style="width: @(Math.Min(course.Percent, 100))%;">
+                                @course.Percent%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Study hours this week</h2>
             @if (summary.Goal.Goal == 0)
             {
                 <p>You still need to set a study hours goal for this week</p>
             }
             else
             {
-                 <p>You already did @summary.Goal.Achieved.ToString("0.#") of your @summary.Goal.Goal.ToString("0.#")  hours goal for this week</p>
+                <p>You already did @summary.Goal.Achieved.ToString("0.#") of your @summary.Goal.Goal.ToString("0.#")  hours goal for this week</p>
             }
+        </div>
     </div>
-</div>
 }
+
+</div>
+
 @code {
     private DashboardSummary? summary;
-
 
     // Load after first render
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -103,5 +111,4 @@ else{
         summary = await DashboardService.GetSummaryAsync(userId, Clock.Today);
         StateHasChanged();
     }
-
 }
