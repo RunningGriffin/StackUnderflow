@@ -51,7 +51,17 @@ else{
 {
     <h3 class="h5">@course.Name</h3>
 
-    <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p>
+    <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p> 
+
+    <div class="progress mb-2" role="progressbar" style="height: 1.75rem;"
+                 aria-label="Assignments done for this course "
+                 aria-valuenow="@course.Percent" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar"
+                     style="width: @(Math.Min(course.Percent, 100))%;">
+                    @course.Percent%
+                </div>
+            </div>
+
 }
 
 <div class="card">
