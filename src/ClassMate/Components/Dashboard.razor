@@ -63,6 +63,8 @@ else{
 @code {
     private DashboardSummary? summary;
 
+
+    // Load after first render
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender)

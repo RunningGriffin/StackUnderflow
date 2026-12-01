@@ -13,6 +13,8 @@ public class DashboardService
         _scopeFactory = scopeFactory;
     }
 
+
+    // Method that sets everything the user will see in dashboard.razor.
     public async Task<DashboardSummary> GetSummaryAsync(string userId, DateTime today)
     {
         using var scope = _scopeFactory.CreateScope();
