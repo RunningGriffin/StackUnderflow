@@ -97,7 +97,7 @@ Students can create, view, edit, and delete assignments for their own courses.
 Each saved assignment shows its title, course, due date, and priority badge.
 
 1. Open Assignments from the sidebar.
-2. Select a course, enter a title, and choose a due date. If you choose 
+2. Select a course, enter a title, and choose a due date. If you choose
    a date before today for a new assignment, a warning appears below the date.
    You can still save the assignment, and it will appear as Overdue.
    Choose Low, Medium, or High priority. The default is Medium.
@@ -201,6 +201,9 @@ Rescheduling an item updates its reminder. Marking as assignment complete remove
 ### Navigation and Branding
 
 
+### Student Dashboard
+
+An easy eay for student to manage their assignments, weekly goals and courses.
 
 ## Deployment
 
