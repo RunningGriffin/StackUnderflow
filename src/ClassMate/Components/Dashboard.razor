@@ -47,8 +47,13 @@ else{
 
 <h2 class="h5">My courses</h2>
 
+<div class="row g-3 mb-3 mt-3">
 @foreach(var course in summary.Courses)
-{
+{      
+     <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+    
     <h3 class="h5">@course.Name</h3>
 
     <p>@course.AssignmentsDone of @course.AssignmentsTotal done</p> 
@@ -61,8 +66,11 @@ else{
                     @course.Percent%
                 </div>
             </div>
-
+            </div>
+            </div>
+            </div>
 }
+  </div>
 
 <div class="card">
     <div class="card-body">
