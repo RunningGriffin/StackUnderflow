@@ -1,0 +1,37 @@
+@using Microsoft.JSInterop
+@using ClassMate.Services
+@using ClassMate.Data
+
+@inject ThemeService ThemeService
+@inject IJSRuntime JS
+
+<div class="d-flex gap-2">
+    <button type="button"
+            class="btn btn-outline-secondary"
+            @onclick="() => ChangeThemeAsync(Theme.Light)">
+        ☀️ Light Mode
+    </button>
+
+    <button type="button"
+            class="btn btn-outline-secondary"
+            @onclick="() => ChangeThemeAsync(Theme.Dark)">
+        🌙 Dark Mode
+    </button>
+</div>
+
+@code {
+    private async Task ChangeThemeAsync(Theme theme)
+    {
+        await ThemeService.SaveThemeAsync(theme);
+        string themeName;
+        if (theme == Theme.Dark)
+        {
+            themeName = "dark";
+        }
+        else
+        {
+            themeName = "light";
+        }
+        await JS.InvokeVoidAsync("applyTheme", themeName);
+    }
+}

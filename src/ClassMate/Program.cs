@@ -21,6 +21,8 @@ builder.Services.AddScoped<ReminderService>();
 
 builder.Services.AddScoped<ClassMate.Services.CourseService>();
 builder.Services.AddScoped<ClassMate.Services.DashboardService>();
+builder.Services.AddScoped<ClassMate.Services.NoteService>();
+builder.Services.AddScoped<ClassMate.Services.ThemeService>();
 
 
 builder.Services.AddAuthentication(options =>

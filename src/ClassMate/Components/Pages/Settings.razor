@@ -40,6 +40,7 @@ else
                     Completed assignments never trigger reminders.
                 </div>
             </div>
+            
 
             <button type="submit" class="btn btn-primary">Save settings</button>
         </fieldset>
@@ -48,6 +49,10 @@ else
     @* Always rendered so screen readers announce text changes inside it. *@
     <p class="mt-2" role="status">@message</p>
 }
+
+<h2 class h4 mt-4>Appearance</h2>
+<p>Choose between Light Mode and Dark Mode.</p>
+<ThemeToggle />
 
 @code {
     private static readonly int[] StandardOptions = [1, 3, 24, 48];
