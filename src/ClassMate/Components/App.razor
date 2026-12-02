@@ -1,5 +1,8 @@
-﻿<!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+﻿@using System.Security.Claims
+@inject ClassMate.Services.ThemeService ThemeService
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="@initialTheme">
 
 <head>
     <meta charset="utf-8" />
@@ -32,4 +35,26 @@
 
     private IComponentRenderMode? PageRenderMode =>
         HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+
+    //makes it so that the theme is set to light by default,
+    // and then updated to the user's preference after the page loads.
+    private string initialTheme = "light";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Gets the user ID for whoever is logged in
+        var userId = HttpContext.User
+            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!string.IsNullOrEmpty(userId))
+        {
+            // Find user's saved theme preference in the database
+            var savedTheme = await ThemeService.GetThemeAsync(userId);
+
+            if (savedTheme == ClassMate.Data.Theme.Dark)
+            {
+                initialTheme = "dark";
+            }
+        }
+    }
 }

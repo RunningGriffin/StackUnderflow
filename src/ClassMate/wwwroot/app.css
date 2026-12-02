@@ -58,3 +58,95 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+
+
+/* Shared ClassMate branding - both themes */
+/* Sidebar */
+html[data-bs-theme] body .page > .sidebar {
+    background-image: linear-gradient(
+        180deg,
+        #17214D 0%,
+        #111936 100%
+    );
+}
+
+
+
+/* Navigation header */
+html[data-bs-theme] body .page > .sidebar .top-row,
+html[data-bs-theme] body .page > main > .top-row {
+    background-color: #080F26;
+    border-bottom: 1px solid #25304D;
+    height: 3.5rem;
+}
+
+/* Hide the extra row on small screens */
+@media (max-width: 640px) {
+    .page > main > .top-row {
+        display: none;
+    }
+}
+
+
+/*dark- main content */
+html[data-bs-theme="dark"] body .page > main {
+    background-color: #0D193A;
+}
+
+/* keeps all background navy, no matter what the screen size is. (dark mode) */
+html[data-bs-theme="dark"] body,
+html[data-bs-theme="dark"] body .page {
+    background-color: #0D193A;
+}
+
+
+/* Form controls and cards for dark mode*/
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select,
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .list-group-item {
+    background-color: #19284B;
+    color: #F8F9FA;
+    border-color: #35466A;
+}
+html[data-bs-theme="dark"] {
+    scrollbar-color: #697399 #19284B;
+}
+
+/*BELOW IS FOR SIDEBAR CONSISTENCY - keeps things from overflowing*/
+/* keeps nav var from scrolling horizontally */
+.sidebar .nav-scrollable {
+    overflow-x: hidden;
+}
+
+/* keeps menu items inside the sidebar */
+.sidebar .nav-item {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* keeps the email/account link inside sidebar*/
+.sidebar .account-link {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* keeps icon the same */
+.sidebar .account-link .bi {
+    flex-shrink: 0;
+}
+
+/* Shorten long email addresses with ... */
+.sidebar .account-email {
+    display: block;
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

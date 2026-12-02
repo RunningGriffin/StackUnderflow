@@ -121,6 +121,20 @@
     flex-shrink: 0;
 }
 
+/*Alignment and positioning of logo */
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-logo {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
 
 @media (min-width: 641px) {
     .navbar-toggler {
