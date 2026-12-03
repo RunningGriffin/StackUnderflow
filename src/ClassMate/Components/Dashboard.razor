@@ -1,10 +1,19 @@
+@using System.Data.Common
 @inject ClassMate.Services.DashboardService DashboardService
 @inject ClassMate.Services.CurrentUser CurrentUser
 @inject ClassMate.Services.UserClock Clock
+@inject ILogger<Dashboard> Logger
 
 <div class="dashboard">
 
-@if (summary is null)
+@if (loadFailed)
+{
+    <p class="text-danger" role="alert">The dashboard couldn't load</p>
+    <button type="button" class="btn btn-outline-primary" @onclick="LoadDashboardAsync">
+        Try again
+    </button>
+}
+else if (summary is null)
 {
     <p>Loading...</p>
 }
@@ -97,18 +106,40 @@ else
 
 @code {
     private DashboardSummary? summary;
+    private bool isLoading;
+    private bool loadFailed;
 
-    // Load after first render
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
         {
-            return;
+            await LoadDashboardAsync();
+            StateHasChanged();
         }
+    }
 
-        await Clock.InitializeAsync();
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
-        summary = await DashboardService.GetSummaryAsync(userId, Clock.Today);
-        StateHasChanged();
+    private async Task LoadDashboardAsync()
+    {
+        if (isLoading)
+            return;
+
+        isLoading = true;
+        loadFailed = false;
+
+        try
+        {
+            await Clock.InitializeAsync();
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
+            summary = await DashboardService.GetSummaryAsync(userId, Clock.Today);
+        }
+        catch (Exception ex) when (ex is DbException or TimeoutException or InvalidOperationException)
+        {
+            Logger.LogError(ex, "Could not load the student dashboard.");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 }
