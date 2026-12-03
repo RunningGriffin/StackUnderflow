@@ -106,7 +106,7 @@ html[data-bs-theme="dark"] body .page {
 html[data-bs-theme="dark"] .form-control,
 html[data-bs-theme="dark"] .form-select,
 html[data-bs-theme="dark"] .card,
-html[data-bs-theme="dark"] .list-group-item {
+html[data-bs-theme="dark"] .list-group-item:not(.list-group-item-danger) {
     background-color: #19284B;
     color: #F8F9FA;
     border-color: #35466A;
