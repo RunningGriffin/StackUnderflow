@@ -7,9 +7,16 @@ public sealed class ThemeService(
     IServiceScopeFactory scopeFactory,
     CurrentUser currentUser)
 {
+
     public async Task<Theme> GetThemeAsync()
     {
         var userId = await currentUser.GetRequiredUserIdAsync();
+
+        return await GetThemeAsync(userId);
+    }
+
+    public async Task<Theme> GetThemeAsync(string userId)
+    {
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 

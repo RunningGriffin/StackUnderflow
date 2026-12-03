@@ -1,11 +1,18 @@
 ﻿@implements IDisposable
 @inject NavigationManager NavigationManager
 
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">ClassMate</a>
+        <a class="navbar-brand" href="">
+            <img src="favicon.png"
+                 alt=""
+                 class="brand-logo" />
+            <span>ClassMate</span>
+        </a>
     </div>
 </div>
+
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
@@ -28,11 +35,16 @@
                     </div>
                 }
 
+                @* Made a class for the email display, so that it wont overflow*@
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
+                    <NavLink class="nav-link account-link" href="Account/Manage">
+                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span>
+                        <span class="account-email" title="@context.User.Identity?.Name">
+                            @context.User.Identity?.Name
+                        </span>
                     </NavLink>
                 </div>
+
                 <div class="nav-item px-3">
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
