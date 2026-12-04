@@ -1,4 +1,3 @@
-
 @page "/settings"
 @using System.Data.Common
 @using Microsoft.EntityFrameworkCore
@@ -7,72 +6,121 @@
 @inject ClassMate.Services.ReminderService Reminders
 @inject ILogger<Settings> Logger
 
-<PageTitle>Settings · ClassMate</PageTitle>
+<PageTitle>Settings &middot; ClassMate</PageTitle>
 
 <h1>Settings</h1>
 
-<h2 class="h4">Reminders</h2>
+<section aria-labelledby="reminder-settings-heading">
+    <h2 id="reminder-settings-heading" class="h4">
+        Reminders
+    </h2>
 
-@if (loadFailed)
-{
-    <p class="text-danger" role="alert">Your settings couldn't be loaded. Refresh the page to try again</p>
-}
-else if (!loaded)
-{
-    <p role="status">Loading settings…</p>
-}
-else
-{
-    <form @onsubmit="SaveAsync">
-        <fieldset disabled="@isBusy">
-            <div class="mb-3">
-                <label for="lead-time" class="form-label">
-                    Remind me before assignments are due and study sessions start
-                </label>
-                <select id="lead-time" class="form-select w-auto" @bind="leadHours">
-                    @foreach (var hours in options)
-                    {
-                        <option value="@hours">@ClassMate.Services.ReminderService.DescribeLead(hours) before</option>
-                    }
-                </select>
-                <div class="form-text">
-                    Assignments only have a due date, so they count as due at the end of that day.
-                    Completed assignments never trigger reminders.
+    <p class="text-body-secondary">
+        Customize when upcoming assignments and study sessions appear in your dashboard reminders
+    </p>
+
+    @if (loadFailed)
+    {
+        <p class="text-danger" role="alert">
+            Your settings couldn't be loaded. Please try again
+        </p>
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                @onclick="LoadSettingsAsync">
+            Retry
+        </button>
+    }
+    else if (!loaded)
+    {
+        <p role="status">Loading settings...</p>
+    }
+    else
+    {
+        <form @onsubmit="SaveAsync"
+              @onsubmit:preventDefault="true">
+
+            @* Disable controls while saving to prevent duplicate submissions *@
+            <fieldset disabled="@isBusy">
+                <div class="mb-3">
+                    <label for="lead-time" class="form-label">
+                        Remind me before assignments are due and study sessions start
+                    </label>
+
+                    <select id="lead-time"
+                            class="form-select w-auto"
+                            aria-describedby="lead-time-help"
+                            @bind="leadHours">
+
+                        @foreach (var hours in options)
+                        {
+                            <option value="@hours">
+                                @ClassMate.Services.ReminderService.DescribeLead(hours)
+                                before
+                            </option>
+                        }
+                    </select>
+
+                    <div id="lead-time-help" class="form-text">
+                        Assignments only have a due date, so they count as due at the end of that day
+                        Completed assignments never trigger reminders
+                    </div>
                 </div>
-            </div>
-            
 
-            <button type="submit" class="btn btn-primary">Save settings</button>
-        </fieldset>
-    </form>
+                <button type="submit" class="btn btn-primary">
+                    @(isBusy ? "Saving settings..." : "Save settings")
+                </button>
+            </fieldset>
+        </form>
+    }
 
-    @* Always rendered so screen readers announce text changes inside it. *@
+    @* Keep the status region rendered so screen readers announce changes to the save confirmation *@
     <p class="mt-2" role="status">@message</p>
-}
+</section>
 
-<h2 class h4 mt-4>Appearance</h2>
-<p>Choose between Light Mode and Dark Mode.</p>
-<ThemeToggle />
+<section class="mt-4" aria-labelledby="appearance-heading">
+    <h2 id="appearance-heading" class="h4">
+        Appearance
+    </h2>
+
+    <p>Choose between Light Mode and Dark Mode</p>
+
+    <ThemeToggle />
+</section>
 
 @code {
-    private static readonly int[] StandardOptions = [1, 3, 24, 48];
+    // Standard reminder intervals, expressed in hours.
+    private static readonly double[] StandardOptions =
+        [1, 3, 24, 48];
 
-    private int leadHours;
-    private List<int> options = [];
+    private double leadHours;
+    private List<double> options = [];
     private bool loaded;
     private bool loadFailed;
     private bool isBusy;
     private string message = "";
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync()
     {
+        return LoadSettingsAsync();
+    }
+
+    // Retrieve the student's saved reminder preference
+    // The service handles authentication and default values
+    private async Task LoadSettingsAsync()
+    {
+        loaded = false;
+        loadFailed = false;
+        message = "";
+
         try
         {
-            var saved = (int)Math.Round(await Reminders.GetLeadHoursAsync());
+            var saved = await Reminders.GetLeadHoursAsync();
 
             leadHours = saved;
             options = StandardOptions.ToList();
 
+            // Preserve an existing custom preference even if it is not one of the standard reminder intervals
             if (!options.Contains(saved))
             {
                 options.Add(saved);
@@ -81,34 +129,59 @@ else
 
             loaded = true;
         }
-        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        catch (Exception ex) when
+            (ex is DbException or InvalidOperationException)
         {
-            Logger.LogError(ex, "Could not load the reminder setting");
+            Logger.LogError(
+                ex, "Could not load the reminder setting");
+
             loadFailed = true;
         }
     }
 
+    // Save the selected reminder interval for the authenticated student
     private async Task SaveAsync()
     {
         if (isBusy)
             return;
 
+        // Only allow a valid option from the displayed list
+        if (!options.Contains(leadHours))
+        {
+            message = "Please select a valid reminder time.";
+            return;
+        }
+
         isBusy = true;
-        message = "";
+        message = "Saving settings...";
 
         try
         {
             await Reminders.SaveLeadHoursAsync(leadHours);
 
-            message = $"Saved. Reminders will show up to {ClassMate.Services.ReminderService.DescribeLead(leadHours)} before something is due";
+            message =
+                $"Saved. Reminders will show up to " +
+                $"{ClassMate.Services.ReminderService.DescribeLead(leadHours)} " +
+                $"before something is due.";
         }
-        catch (Exception ex) when (ex is DbException or DbUpdateException)
+        catch (ArgumentOutOfRangeException ex)
         {
-            Logger.LogError(ex, "Could not save the reminder setting");
-            message = "Your settings couldn't be saved. Please try again";
+            Logger.LogWarning(ex, "Invalid reminder lead time");
+
+            message = "Please select a valid reminder time.";
+        }
+        catch (Exception ex) when
+            (ex is DbException or DbUpdateException)
+        {
+            Logger.LogError(
+                ex, "Could not save the reminder setting");
+
+            message =
+                "Your settings couldn't be saved. Please try again.";
         }
         finally
         {
+            // Re-enable the controls whether saving succeeds or fails
             isBusy = false;
         }
     }

@@ -1,10 +1,59 @@
+/* Keep the calendar contained if the available space is limited */
 .calendar-scroll {
     overflow-x: auto;
 }
 
+/* Display seven equal columns for the Monday-first calendar */
 .calendar-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(6rem, 1fr));
-    gap: .25rem;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .5rem;
     overflow-wrap: anywhere;
+}
+
+/* Keep calendar cells readable and prevent long titles from
+   expanding the grid beyond its available width */
+.calendar-day {
+    min-width: 0;
+    min-height: 7rem;
+}
+
+/* Highlight the current date using the application's theme colors */
+.calendar-today {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+/* Distinguish dates outside the selected month */
+.calendar-outside-month {
+    background-color: var(--bs-tertiary-bg);
+}
+
+/* Make expandable calendar events clearly interactive */
+.calendar-day summary {
+    cursor: pointer;
+}
+
+/* Provide a visible focus indicator for keyboard navigation */
+.calendar-day summary:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+    border-radius: .25rem;
+}
+
+/* Keep calendar event details readable */
+.calendar-day details {
+    overflow-wrap: anywhere;
+}
+
+/* Stack calendar days vertically on smaller screens so students
+   can read their schedules without horizontal scrolling */
+@media (max-width: 767.98px) {
+    .calendar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .calendar-day {
+        min-height: auto;
+    }
 }

@@ -5,45 +5,99 @@
 @inject ILogger<Calendar> Logger
 
 <PageTitle>Calendar · ClassMate</PageTitle>
+
 <h1>Calendar</h1>
+<p class="text-body-secondary">
+    View your assignment deadlines and scheduled study sessions
+</p>
+
 <ScheduleRefresh @ref="refresh" OnRefresh="LoadAsync" />
 
 @if (anchor is not null)
 {
     <div class="d-flex flex-wrap gap-2 my-3">
-        <select class="form-select w-auto" aria-label="Calendar view" @bind="view" @bind:after="ReloadAsync">
+        <select class="form-select w-auto"
+                aria-label="Calendar view"
+                @bind="view"
+                @bind:after="ReloadAsync">
             <option value="@CalendarView.Week">Week</option>
             <option value="@CalendarView.Month">Month</option>
         </select>
 
-        <button type="button" class="btn btn-outline-primary" @onclick="() => MoveAsync(-1)">
+        <button type="button"
+                class="btn btn-outline-primary"
+                @onclick="() => MoveAsync(-1)">
             Previous<span class="visually-hidden"> @ViewName</span>
         </button>
-        <button type="button" class="btn btn-outline-secondary" @onclick="GoToTodayAsync">Today</button>
-        <button type="button" class="btn btn-outline-primary" @onclick="() => MoveAsync(1)">
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                @onclick="GoToTodayAsync">
+            Today
+        </button>
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                @onclick="() => MoveAsync(1)">
             Next<span class="visually-hidden"> @ViewName</span>
         </button>
+    </div>
+
+    @* Keep the status region available for screen-reader announcements *@
+    <div role="status" aria-live="polite">
+        @if (isLoading)
+        {
+            <p class="text-body-secondary">Loading calendar…</p>
+        }
     </div>
 
     @if (loadFailed)
     {
         <p class="text-danger" role="alert">
-            The calendar couldn't be loaded. Try again in a moment
+            The calendar couldn't be loaded. Please try again.
         </p>
+
+        <button type="button"
+                class="btn btn-outline-primary mb-3"
+                @onclick="ReloadAsync">
+            Retry
+        </button>
     }
 
     @if (first != default)
     {
-        <h2 class="h4">
-            @(shownView == CalendarView.Month ? shownAnchor.ToString("MMMM yyyy") : $"Week of {first:MMM d, yyyy}")
+        <h2 class="h4" aria-live="polite">
+            @(shownView == CalendarView.Month
+                ? shownAnchor.ToString("MMMM yyyy")
+                : $"Week of {first:MMM d, yyyy}")
         </h2>
 
-        <div class="calendar-scroll">
+        <div class="calendar-scroll"
+             aria-busy="@(isLoading ? "true" : "false")">
             <div class="calendar-grid">
                 @for (var day = first; day < end; day = day.AddDays(1))
                 {
-                    <section class="border rounded p-2">
-                        <strong>@day.ToString("ddd, MMM d")</strong>
+                    var isToday = day.Date == today;
+                    var isOutsideMonth = shownView == CalendarView.Month
+                        && day.Month != shownAnchor.Month;
+
+                    <section class="calendar-day border rounded p-2
+                                    @(isToday ? "calendar-today" : "")
+                                    @(isOutsideMonth ? "calendar-outside-month" : "")"
+                             aria-label="@day.ToString("dddd, MMMM d, yyyy")"
+                             @key="day">
+
+                        <h3 class="h6 mb-1">
+                            <time datetime="@day.ToString("yyyy-MM-dd")"
+                                  aria-current="@(isToday ? "date" : null)">
+                                @day.ToString("ddd, MMM d")
+                            </time>
+                        </h3>
+
+                        @if (isToday)
+                        {
+                            <span class="badge text-bg-primary">Today</span>
+                        }
 
                         @if (itemsByDay.TryGetValue(day, out var dayItems))
                         {
@@ -57,14 +111,16 @@
                                 </details>
                             }
                         }
+                        else
+                        {
+                            <p class="small text-body-secondary mt-2 mb-0">
+                                No scheduled events
+                            </p>
+                        }
                     </section>
                 }
             </div>
         </div>
-    }
-    else if (!loadFailed)
-    {
-        <p role="status">Loading calendar…</p>
     }
 }
 else
@@ -79,13 +135,18 @@ else
         Month
     }
 
-    private static readonly Regex HexColor = new("^#[0-9a-fA-F]{3,8}$", RegexOptions.Compiled);
+    // Accept only valid CSS hexadecimal color lengths
+    private static readonly Regex HexColor = new(
+        @"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+        RegexOptions.Compiled);
 
     private ScheduleRefresh? refresh;
 
     private CalendarView view = CalendarView.Week;
     private DateTime? anchor;
 
+    // Track the displayed period separately from the requested period
+    // so the heading and events remain consistent during loading
     private CalendarView shownView = CalendarView.Week;
     private DateTime shownAnchor;
     private DateTime first;
@@ -94,17 +155,23 @@ else
 
     private DateTime today;
     private bool loadFailed;
+    private bool isLoading;
     private int requestNumber;
 
-    private string ViewName => view == CalendarView.Month ? "month" : "week";
+    private string ViewName =>
+        view == CalendarView.Month ? "month" : "week";
 
+    // Both calendar views use Monday as the first day of the week
     private static DateTime MondayOf(DateTime day)
     {
         var daysSinceMonday = ((int)day.DayOfWeek + 6) % 7;
         return day.AddDays(-daysSinceMonday);
     }
 
-    private static (DateTime Start, DateTime End) GetRange(DateTime date, CalendarView view)
+    // Use an exclusive end date and include complete weeks
+    // so monthly calendar rows always contain seven days
+    private static (DateTime Start, DateTime End) GetRange(
+        DateTime date, CalendarView view)
     {
         if (view == CalendarView.Week)
         {
@@ -114,17 +181,25 @@ else
 
         var month = new DateTime(date.Year, date.Month, 1);
         var rangeStart = MondayOf(month);
-        var rangeEnd = MondayOf(month.AddMonths(1).AddDays(-1)).AddDays(7);
+        var rangeEnd = MondayOf(
+            month.AddMonths(1).AddDays(-1)).AddDays(7);
+
         return (rangeStart, rangeEnd);
     }
 
+    // Validate course colors before inserting them into CSS
+    // Invalid colors use a theme-compatible fallback
     private static string SafeColor(string? color) =>
-        color is not null && HexColor.IsMatch(color) ? color : "var(--bs-secondary)";
+        color is not null && HexColor.IsMatch(color)
+            ? color
+            : "var(--bs-secondary)";
 
+    // Navigate by one week or one month, depending on the selected view
     private Task MoveAsync(int step)
     {
         anchor = view == CalendarView.Month
-            ? new DateTime(anchor!.Value.Year, anchor.Value.Month, 1).AddMonths(step)
+            ? new DateTime(anchor!.Value.Year, anchor.Value.Month, 1)
+                .AddMonths(step)
             : anchor!.Value.AddDays(7 * step);
 
         return ReloadAsync();
@@ -140,44 +215,64 @@ else
 
     private async Task LoadAsync(TimeZoneInfo zone)
     {
+        // Use the student's local date instead of the server's date
         today = UserClock.LocalTime(DateTimeOffset.UtcNow, zone).Date;
         anchor ??= today;
 
         var requestedView = view;
         var requestedAnchor = anchor.Value;
-        var (rangeStart, rangeEnd) = GetRange(requestedAnchor, requestedView);
 
+        var (rangeStart, rangeEnd) =
+            GetRange(requestedAnchor, requestedView);
+
+        // Identify each request so an older response cannot overwrite
+        // a newer calendar selection during rapid navigation
         var request = ++requestNumber;
-        List<ScheduleItem> loaded;
+
+        isLoading = true;
+        loadFailed = false;
 
         try
         {
-            loaded = await Schedule.GetItemsAsync(rangeStart, rangeEnd);
+            // Request only events within the visible calendar range
+            var loaded = await Schedule.GetItemsAsync(rangeStart, rangeEnd);
+
+            if (request != requestNumber)
+                return;
+
+            // Group events once per load rather than repeatedly
+            // filtering the entire schedule during rendering
+            var byDay = new Dictionary<DateTime, List<ScheduleItem>>();
+
+            for (var day = rangeStart; day < rangeEnd; day = day.AddDays(1))
+            {
+                var occurring = loaded
+                    .Where(item => item.OccursOn(day))
+                    .ToList();
+
+                if (occurring.Count > 0)
+                    byDay[day] = occurring;
+            }
+
+            // Update the displayed period and its events together
+            (shownView, shownAnchor, first, end, itemsByDay, loadFailed) =
+                (requestedView, requestedAnchor, rangeStart, rangeEnd,
+                 byDay, false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Logger.LogError(ex, "Could not load schedule items for {Start} to {End}", rangeStart, rangeEnd);
+            Logger.LogError(ex,
+                "Could not load schedule items for {Start} to {End}",
+                rangeStart, rangeEnd);
 
             if (request == requestNumber)
                 loadFailed = true;
-
-            return;
         }
-
-        // Newer request has started
-        if (request != requestNumber)
-            return;
-
-        // Group once per load instead of filtering the whole list
-        var byDay = new Dictionary<DateTime, List<ScheduleItem>>();
-        for (var day = rangeStart; day < rangeEnd; day = day.AddDays(1))
+        finally
         {
-            var occurring = loaded.Where(item => item.OccursOn(day)).ToList();
-            if (occurring.Count > 0)
-                byDay[day] = occurring;
+            // Only the newest request may clear the loading indicator
+            if (request == requestNumber)
+                isLoading = false;
         }
-
-        (shownView, shownAnchor, first, end, itemsByDay, loadFailed) =
-            (requestedView, requestedAnchor, rangeStart, rangeEnd, byDay, false);
     }
 }

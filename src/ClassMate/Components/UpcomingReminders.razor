@@ -1,44 +1,85 @@
 @inject ClassMate.Services.ReminderService Reminders
 @inject ILogger<UpcomingReminders> Logger
 
-<ScheduleRefresh OnRefresh="LoadAsync" Interval="TimeSpan.FromMinutes(1)" />
+@* Refresh reminders every minute so upcoming deadlines remain current while the student views the dashboard *@
+<ScheduleRefresh OnRefresh="LoadAsync"
+                 Interval="TimeSpan.FromMinutes(1)" />
 
 <section class="mt-4" aria-labelledby="reminders-heading">
-    <h2 id="reminders-heading" class="h4">Upcoming reminders</h2>
+    <h2 id="reminders-heading" class="h4">
+        Upcoming reminders
+    </h2>
+
+    @* Keep the status region available for screen readers without announcing the entire list every minute *@
+    <div role="status" aria-live="polite">
+        @if (!loaded && !loadFailed)
+        {
+            <p>Loading reminders...</p>
+        }
+        else if (!loadFailed && items.Count == 0)
+        {
+            <p>
+                Nothing is due in the next
+                @ClassMate.Services.ReminderService.DescribeLead(leadHours).
+            </p>
+        }
+        else if (!loadFailed)
+        {
+            <p class="form-text">
+                Showing @items.Count
+                @(items.Count == 1 ? "reminder" : "reminders")
+                for the next
+                @ClassMate.Services.ReminderService.DescribeLead(leadHours).
+            </p>
+        }
+    </div>
 
     @if (loadFailed)
     {
-        <p class="text-danger" role="alert">Reminders couldn't be loaded. Try again later</p>
-    }
-    else if (!loaded)
-    {
-        <p role="status">Loading reminders...</p>
-    }
-    else if (items.Count == 0)
-    {
-        <p>
-            Nothing is due in the next @ClassMate.Services.ReminderService.DescribeLead(leadHours)
-            <a href="settings">Change reminder time</a>
+        <p class="text-danger" role="alert">
+            Reminders couldn't be loaded. Please try again later
         </p>
     }
-    else
-    {
-        <p class="form-text">
-            Showing the next @ClassMate.Services.ReminderService.DescribeLead(leadHours)
-            <a href="settings">Change reminder time</a>
-        </p>
 
+    <p class="small">
+        <a href="settings" class="link-body-emphasis">
+            Change reminder time
+        </a>
+    </p>
+
+    @if (loaded && !loadFailed && items.Count > 0)
+    {
         <ul class="list-group">
             @foreach (var reminder in items)
             {
-                <li class="list-group-item"
+                <li class="list-group-item text-break"
                     style="border-inline-start: 5px solid @reminder.CourseColor"
                     @key="(reminder.IsAssignment, reminder.Id)">
-                    <span class="badge @(reminder.IsAssignment ? "text-bg-primary" : "text-bg-info") me-2">
-                        @(reminder.IsAssignment ? "Assignment" : "Study session")
+
+                    @* Identify the event using text as well as color *@
+                    <span class="badge @(reminder.IsAssignment
+                        ? "text-bg-primary"
+                        : "text-bg-info") me-2">
+                        @(reminder.IsAssignment
+                            ? "Assignment"
+                            : "Study session")
                     </span>
-                    <strong>@reminder.Title</strong> · @reminder.Course
-                    <div>@WhenText(reminder)</div>
+
+                    @if (reminder.IsAssignment)
+                    {
+                        <strong>@reminder.Title</strong>
+                        <span> &middot; @reminder.Course</span>
+                    }
+                    else
+                    {
+                        <strong>@reminder.Course</strong>
+                    }
+
+                    <div>
+                        <time datetime="@reminder.DueAt.ToString("yyyy-MM-ddTHH:mm:ss")">
+                            @WhenText(reminder)
+                        </time>
+                    </div>
                 </li>
             }
         </ul>
@@ -47,7 +88,10 @@
 
 @code {
     private List<ClassMate.Services.Reminder> items = [];
-    private double leadHours = ClassMate.Services.ReminderService.DefaultLeadHours;
+
+    private double leadHours =
+        ClassMate.Services.ReminderService.DefaultLeadHours;
+
     private DateTime now;
     private bool loaded;
     private bool loadFailed;
@@ -55,17 +99,24 @@
 
     private async Task LoadAsync(TimeZoneInfo zone)
     {
+        // Use the same instant for reminder calculations and the student's local date labels
         var instant = DateTimeOffset.UtcNow;
         var localNow = UserClock.LocalTime(instant, zone);
+
+        // Prevent an older refresh from replacing newer results
         var request = ++requestNumber;
 
         try
         {
-            var snapshot = await Reminders.GetUpcomingAsync(instant, zone);
+            var snapshot =
+                await Reminders.GetUpcomingAsync(instant, zone);
+
             if (request != requestNumber)
                 return;
 
-            (now, leadHours, items, loaded, loadFailed) = (localNow, snapshot.LeadHours, snapshot.Items, true, false);
+            // Update the reminder list and its display information together
+            (now, leadHours, items, loaded, loadFailed) =
+                (localNow, snapshot.LeadHours, snapshot.Items, true, false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -76,6 +127,7 @@
         }
     }
 
+    // Format assignment deadlines and study session times using readable, student-local date descriptions
     private string WhenText(ClassMate.Services.Reminder reminder)
     {
         var day = DayLabel(reminder.DueAt.Date);
@@ -83,13 +135,22 @@
         if (reminder.IsAssignment)
             return $"Due {day}";
 
-        var ends = reminder.EndsAt is DateTime end ? $" - {end:h:mm tt}" : "";
-        var untilStart = reminder.TimeUntilDue;
-        var relative = untilStart < TimeSpan.FromHours(24) ? $" ({Until(untilStart)})" : "";
+        var ends = reminder.EndsAt is DateTime end
+            ? $" - {end:h:mm tt}"
+            : "";
 
-        return $"{char.ToUpper(day[0])}{day[1..]} at {reminder.DueAt:h:mm tt}{ends}{relative}";
+        var untilStart = reminder.TimeUntilDue;
+
+        // Show a countdown for sessions starting within 24 hours.
+        var relative = untilStart < TimeSpan.FromHours(24)
+            ? $" ({Until(untilStart)})"
+            : "";
+
+        return $"{char.ToUpper(day[0])}{day[1..]} at " +
+               $"{reminder.DueAt:h:mm tt}{ends}{relative}";
     }
 
+    // Use relative date labels for the nearest upcoming events
     private string DayLabel(DateTime date)
     {
         if (date == now.Date)
@@ -101,9 +162,11 @@
         return date.ToString("ddd, MMM d");
     }
 
+    // Round remaining time upward so an upcoming session is never displayed as starting in zero minutes
     private static string Until(TimeSpan span)
     {
-        var minutes = Math.Max(1, (int)Math.Ceiling(span.TotalMinutes));
+        var minutes = Math.Max(
+            1, (int)Math.Ceiling(span.TotalMinutes));
 
         if (minutes < 60)
             return $"in {minutes} min";
@@ -111,6 +174,8 @@
         var hours = minutes / 60;
         var rest = minutes % 60;
 
-        return rest == 0 ? $"in {hours} h" : $"in {hours} h {rest} min";
+        return rest == 0
+            ? $"in {hours} h"
+            : $"in {hours} h {rest} min";
     }
 }
