@@ -1,5 +1,9 @@
-/* Keep the calendar contained if the available space is limited */
+
+/* Respond to the available calendar space rather than
+   the entire browser viewport */
 .calendar-scroll {
+    container-name: calendar;
+    container-type: inline-size;
     overflow-x: auto;
 }
 
@@ -11,8 +15,8 @@
     overflow-wrap: anywhere;
 }
 
-/* Keep calendar cells readable and prevent long titles from
-   expanding the grid beyond its available width */
+/* Keep calendar cells readable and prevent long titles
+   from expanding the grid beyond its available width */
 .calendar-day {
     min-width: 0;
     min-height: 7rem;
@@ -36,7 +40,7 @@
 
 /* Provide a visible focus indicator for keyboard navigation */
 .calendar-day summary:focus-visible {
-    outline: 2px solid var(--bs-primary);
+    outline: 2px solid currentColor;
     outline-offset: 2px;
     border-radius: .25rem;
 }
@@ -46,8 +50,19 @@
     overflow-wrap: anywhere;
 }
 
-/* Stack calendar days vertically on smaller screens so students
-   can read their schedules without horizontal scrolling */
+/* Stack calendar days when the available content area
+   becomes too narrow for seven readable columns */
+@container calendar (max-width: 900px) {
+    .calendar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .calendar-day {
+        min-height: auto;
+    }
+}
+
+/* Provide a responsive fallback for smaller screens */
 @media (max-width: 767.98px) {
     .calendar-grid {
         grid-template-columns: 1fr;

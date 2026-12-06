@@ -1,51 +1,64 @@
+/* Dashboard cards retain a consistent appearance in both themes */
 .card {
-	border: none;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-	border-radius: 0.75rem;
-	transform: 0.15s ease;
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-radius: 0.75rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card:hover {
-	transform: translateY(-2px);
-	box-shadow: (0, 0, 0, 0.01);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
 }
 
+/* Respect the student's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+
+    .card:hover {
+        transform: none;
+    }
+}
+
+/* Use theme-aware heading colors for readable contrast */
 h2 {
-	font-size: 0.85rem;
-	text-transform: uppercase;
-	letter-spacing: 0.05rem;
-	color: gray;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    color: var(--bs-body-color);
 }
 
 ul {
-	list-style: none;
-	padding-left: 0;
-	margin-bottom: 0;
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
 }
 
+/* Keep list separators consistent with the selected theme */
 ul li {
-	padding: 0.5rem 0;
-	border-bottom: 1px solid #eee;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
 }
 
 li:last-child {
-	border-bottom: none;
+    border-bottom: none;
 }
 
+/* Preserve the existing progress bar design */
 .progress {
-	height: 1.3rem;
-	border-radius: 999px;
-}
-
-.progress {
-	background-color: #f1f5f9;
+    height: 1.3rem;
+    border-radius: 999px;
+    background-color: var(--bs-secondary-bg);
 }
 
 .progress-bar {
-	background-color: #4f46e5;
+    background-color: #4f46e5;
 }
 
+/* Match the dashboard background to the surrounding page */
 .dashboard {
-	background-color: #f8fafc;
-	padding: 1.5rem;
+    background-color: transparent;
+    padding: 1.5rem;
 }
