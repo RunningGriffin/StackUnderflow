@@ -19,37 +19,41 @@
     <DataAnnotationsValidator />
     <ValidationSummary />
 
-    <fieldset disabled="@isBusy">
+    <fieldset disabled="@(isBusy || isLoading || loadFailed)">
         <div class="mb-3">
-            <label for="course" class="form-label">Course</label>
+            <label for="course" class="form-label">Course (required)</label>
             <InputSelect TValue="int" id="course" class="form-select"
-                         @bind-Value="draft.CourseId">
+                         aria-required="true" @bind-Value="draft.CourseId">
                 <option value="0">Select a course</option>
                 @foreach (var course in courses)
                 {
                     <option value="@course.Id">@course.Name</option>
                 }
             </InputSelect>
+            <ValidationMessage For="@(() => draft.CourseId)" />
         </div>
 
         <div class="mb-3">
-            <label for="title" class="form-label">Assignment title</label>
+            <label for="title" class="form-label">Assignment title (required)</label>
             <InputText @ref="titleInput" id="title" class="form-control"
-                       @bind-Value="draft.Title" />
+                       aria-required="true" maxlength="200" @bind-Value="draft.Title" />
+            <ValidationMessage For="@(() => draft.Title)" />
         </div>
 
         <div class="mb-3">
-            <label for="due-date" class="form-label">Due date</label>
+            <label for="due-date" class="form-label">Due date (required)</label>
             <InputDate id="due-date" class="form-control"
-                       @bind-Value="draft.DueDate" />
+                       aria-required="true" aria-describedby="due-date-warning" @bind-Value="draft.DueDate" />
+            <ValidationMessage For="@(() => draft.DueDate)" />
 
-            @if (draft.IsNew && HasPastDueDate)
-            {
-                <p class="form-text text-warning-emphasis" role="status">
-                    This due date has already passed. You can still save the assignment,
-                    and it will appear as overdue.
-                </p>
-            }
+            @* Keep the live region mounted so changes can be announced *@
+            <p id="due-date-warning" class="form-text text-warning-emphasis" role="status">
+                @if (draft.IsNew && HasPastDueDate)
+                {
+                    <text>This due date has already passed. You can still save the assignment,
+                    and it will appear as overdue</text>
+                }
+            </p>
         </div>
 
         <div class="mb-3">
@@ -85,9 +89,17 @@
 
 <h2 class="h4 mt-4">Saved Assignments</h2>
 
-@if (savedAssignments.Count == 0)
+@if (isLoading)
 {
-    <p>You haven't saved any assignments yet</p>
+    <p role="status">Loading assignments...</p>
+}
+else if (loadFailed)
+{
+    <p role="alert">Assignments could not be loaded. Refresh the page to try again</p>
+}
+else if (savedAssignments.Count == 0)
+{
+    <p>You haven't saved any assignments yet. Use the form above to create one</p>
 }
 else
 {
@@ -99,6 +111,7 @@ else
         </select>
     </div>
 
+    // Compare calendar dates in the student's local time zone
     var today = Clock.Today;
 
     <ul class="list-group">
@@ -123,45 +136,49 @@ else
                     <span class="badge text-bg-danger ms-1">Overdue</span>
                 }
 
-                <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                        disabled="@isBusy"
-                        @onclick="() => SetCompletionAsync(item, !item.Completed)">
-                    @(item.Completed ? "Mark incomplete" : "Mark complete")
-                    <span class="visually-hidden">: @item.Title</span>
-                </button>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            disabled="@isBusy"
+                            @onclick="() => SetCompletionAsync(item, !item.Completed)">
+                        @(item.Completed ? "Mark incomplete" : "Mark complete")
+                        <span class="visually-hidden">: @item.Title</span>
+                    </button>
 
-                <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                        disabled="@isBusy" @onclick="() => StartEdit(item)">
-                    Edit
-                    <span class="visually-hidden">@item.Title</span>
-                </button>
-
-                @if (pendingDeleteId == item.Id)
-                {
-                    <div class="mt-2">
-                        <span>Delete “@item.Title”?</span>
-
-                        <button type="button" class="btn btn-sm btn-danger ms-2"
-                                disabled="@isBusy"
-                                @onclick="() => DeleteAssignmentAsync(item)">
-                            Confirm delete
-                        </button>
-
-                        <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                                disabled="@isBusy"
-                                @onclick="() => pendingDeleteId = null">
-                            Cancel
-                        </button>
-                    </div>
-                }
-                else
-                {
-                    <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                            disabled="@isBusy" @onclick="() => pendingDeleteId = item.Id">
-                        Delete
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                            disabled="@isBusy" @onclick="() => StartEdit(item)">
+                        Edit
                         <span class="visually-hidden">@item.Title</span>
                     </button>
-                }
+
+                    @if (pendingDeleteId == item.Id)
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Delete confirmation">
+                            <span>Delete “@item.Title”?</span>
+
+                            <button type="button" class="btn btn-sm btn-danger"
+                                    disabled="@isBusy"
+                                    @onclick="() => DeleteAssignmentAsync(item)">
+                                Confirm delete
+                                <span class="visually-hidden">: @item.Title</span>
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    disabled="@isBusy"
+                                    @onclick="() => pendingDeleteId = null">
+                                Cancel
+                                <span class="visually-hidden"> deletion of @item.Title</span>
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                disabled="@isBusy" @onclick="() => pendingDeleteId = item.Id">
+                            Delete
+                            <span class="visually-hidden">@item.Title</span>
+                        </button>
+                    }
+                </div>
             </li>
         }
     </ul>
@@ -174,6 +191,8 @@ else
     private int? pendingDeleteId;
     private string formMessage = "";
     private bool isBusy;
+    private bool isLoading = true;
+    private bool loadFailed;
     private AssignmentSort assignmentSort;
     private InputText? titleInput;
     private bool focusTitleAfterRender;
@@ -194,6 +213,7 @@ else
     private bool HasPastDueDate =>
         draft.DueDate is DateTime date && date.Date < Clock.Today;
 
+    // Keep form validation and unsaved edits separate from persisted entities
     private sealed class AssignmentDraft
     {
         public int Id { get; set; }
@@ -204,7 +224,7 @@ else
         public int CourseId { get; set; }
 
         [Required(ErrorMessage = "Enter an assignment title.")]
-        [StringLength(200, ErrorMessage = "Keep the title under 200 characters")]
+        [StringLength(200, ErrorMessage = "Keep the title at 200 characters or fewer.")]
         public string Title { get; set; } = "";
 
         [Required(ErrorMessage = "Choose a due date.")]
@@ -223,25 +243,38 @@ else
     {
         draft = NewDraft();
 
-        var userId = await CurrentUser.GetRequiredUserIdAsync();
+        try
+        {
+            // Use a short-lived database context for this operation
+            var userId = await CurrentUser.GetRequiredUserIdAsync();
 
-        using var scope = ScopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            using var scope = ScopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        courses = await db.Courses
-            .AsNoTracking()
-            .Where(course => course.UserId == userId)
-            .OrderBy(course => course.Name)
-            .ToListAsync();
+            courses = await db.Courses
+                .AsNoTracking()
+                .Where(course => course.UserId == userId)
+                .OrderBy(course => course.Name)
+                .ToListAsync();
 
-        savedAssignments = await LoadAssignmentsAsync(db, userId);
+            savedAssignments = await LoadAssignmentsAsync(db, userId);
+        }
+        catch (DbException ex)
+        {
+            Logger.LogError(ex, "Could not load assignment data");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            // browser's time zone is read here, once the circuit is connected.
+            // Read the browser's time zone after the interactive circuit connects
             await Clock.InitializeAsync();
 
             if (draft.IsNew && string.IsNullOrEmpty(draft.Title))
@@ -260,6 +293,7 @@ else
     private Task<List<Assignment>> LoadAssignmentsAsync(
         ApplicationDbContext db, string userId)
     {
+        // Load only this student's assignments and avoid tracking read-only results
         return db.Assignments
             .AsNoTracking()
             .Include(item => item.Course)
@@ -312,6 +346,7 @@ else
             using var scope = ScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+            // Validate course ownership on the server before creating or editing
             var ownsCourse = await db.Courses.AnyAsync(course =>
                 course.Id == draft.CourseId && course.UserId == userId);
 
@@ -355,7 +390,8 @@ else
                 ? $"Saved “{assignment.Title}”."
                 : $"Updated “{assignment.Title}”.";
 
-            // The save has succeeded so a failed refresh gets its own message failed message
+            // The assignment has been saved successfully
+            // Report refresh failures separately to avoid encouraging duplicate saves
             try
             {
                 savedAssignments = await LoadAssignmentsAsync(db, userId);
@@ -392,6 +428,7 @@ else
             using var scope = ScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+            // Update only the completion flag for an assignment owned by this student
             var updated = await db.Assignments
                 .Where(assignment => assignment.Id == item.Id && assignment.UserId == userId)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(assignment => assignment.Completed, completed));
@@ -434,6 +471,7 @@ else
             using var scope = ScopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+            // Scope deletion to the authenticated student even after confirmation
             var deleted = await db.Assignments
                 .Where(assignment => assignment.Id == item.Id &&
                                      assignment.UserId == userId)

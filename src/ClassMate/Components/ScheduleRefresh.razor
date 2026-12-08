@@ -1,53 +1,90 @@
-@using System.Diagnostics
 @implements IDisposable
 @inject ClassMate.Services.UserClock Clock
+@inject ILogger<ScheduleRefresh> Logger
 
 @code {
+    // Cancel background refreshes when the component is disposed
     private readonly CancellationTokenSource stop = new();
 
     [Parameter]
     public EventCallback<TimeZoneInfo> OnRefresh { get; set; }
 
+    // Components can override this interval when more frequent updates are needed
     [Parameter]
     public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(5);
 
-    public Task ReloadAsync() => OnRefresh.InvokeAsync(Clock.Zone);
+    // Refresh using the student's browser time zone
+    public Task ReloadAsync()
+    {
+        return OnRefresh.InvokeAsync(Clock.Zone);
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Start the refresh process only once per component instance
         if (!firstRender)
             return;
 
-        await Clock.InitializeAsync();
-        await ReloadAsync();
+        var token = stop.Token;
 
-        if (stop.IsCancellationRequested)
+        // Browser JavaScript interop is available after rendering
+        await Clock.InitializeAsync();
+
+        if (token.IsCancellationRequested)
             return;
 
-        _ = RunTimerAsync(stop.Token);
+        // Load the initial data before starting periodic refreshes
+        await ReloadAsync();
+
+        if (token.IsCancellationRequested)
+            return;
+
+        _ = RunTimerAsync(token);
     }
 
     private async Task RunTimerAsync(CancellationToken token)
     {
-        using var timer = new PeriodicTimer(Interval);
-
         try
         {
+            // PeriodicTimer waits between refreshes
+            using var timer = new PeriodicTimer(Interval);
+
             while (await timer.WaitForNextTickAsync(token))
-                await InvokeAsync(ReloadAsync);
+            {
+                // Return to Blazor's synchronization context before updating component state
+                await InvokeAsync(async () =>
+                {
+                    if (token.IsCancellationRequested)
+                        return;
+
+                    // Retry time zone detection if it previously failed
+                    if (!Clock.IsInitialized)
+                        await Clock.InitializeAsync();
+
+                    if (!token.IsCancellationRequested)
+                        await ReloadAsync();
+                });
+            }
         }
         catch (OperationCanceledException)
+            when (token.IsCancellationRequested)
         {
-            // The component was disposed
+            // Normal cancellation when the component is disposed
         }
         catch (ObjectDisposedException)
         {
-            // The circuit ended while a reload was in flight
+            // The component or circuit ended during a refresh
+        }
+        catch (Exception ex)
+        {
+            // Record unexpected background refresh failures
+            Logger.LogError(ex, "Automatic schedule refresh stopped.");
         }
     }
 
     public void Dispose()
     {
+        // Stop future refreshes and release cancellation resources
         stop.Cancel();
         stop.Dispose();
     }

@@ -2,8 +2,14 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
+/* Maintain readable link colors in both color modes */
 a, .btn-link {
     color: #006bb7;
+}
+
+html[data-bs-theme="dark"] a,
+html[data-bs-theme="dark"] .btn-link {
+    color: #8ab4f8;
 }
 
 .btn-primary {
@@ -12,8 +18,13 @@ a, .btn-link {
     border-color: #1861ac;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Provide visible keyboard focus indicators */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 .content {
@@ -32,8 +43,13 @@ h1:focus {
     outline: 1px solid #e50000;
 }
 
+/* Keep validation messages readable in both themes */
 .validation-message {
     color: #e50000;
+}
+
+html[data-bs-theme="dark"] .validation-message {
+    color: #ff9999;
 }
 
 .blazor-error-boundary {
@@ -42,27 +58,27 @@ h1:focus {
     color: white;
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
-    }
+.blazor-error-boundary::after {
+    content: "An error has occurred."
+}
 
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
     color: var(--bs-secondary-color);
     text-align: end;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
 
+/* Shared ClassMate branding for both themes */
 
-
-
-/* Shared ClassMate branding - both themes */
 /* Sidebar */
 html[data-bs-theme] body .page > .sidebar {
     background-image: linear-gradient(
@@ -71,8 +87,6 @@ html[data-bs-theme] body .page > .sidebar {
         #111936 100%
     );
 }
-
-
 
 /* Navigation header */
 html[data-bs-theme] body .page > .sidebar .top-row,
@@ -89,20 +103,18 @@ html[data-bs-theme] body .page > main > .top-row {
     }
 }
 
-
-/*dark- main content */
+/* Dark Mode main content. */
 html[data-bs-theme="dark"] body .page > main {
     background-color: #0D193A;
 }
 
-/* keeps all background navy, no matter what the screen size is. (dark mode) */
+/* Keep the navy background consistent across screen sizes */
 html[data-bs-theme="dark"] body,
 html[data-bs-theme="dark"] body .page {
     background-color: #0D193A;
 }
 
-
-/* Form controls and cards for dark mode*/
+/* Form controls and cards for Dark Mode */
 html[data-bs-theme="dark"] .form-control,
 html[data-bs-theme="dark"] .form-select,
 html[data-bs-theme="dark"] .card,
@@ -111,23 +123,23 @@ html[data-bs-theme="dark"] .list-group-item:not(.list-group-item-danger) {
     color: #F8F9FA;
     border-color: #35466A;
 }
+
 html[data-bs-theme="dark"] {
     scrollbar-color: #697399 #19284B;
 }
 
-/*BELOW IS FOR SIDEBAR CONSISTENCY - keeps things from overflowing*/
-/* keeps nav var from scrolling horizontally */
+/* Prevent horizontal overflow in the sidebar */
 .sidebar .nav-scrollable {
     overflow-x: hidden;
 }
 
-/* keeps menu items inside the sidebar */
+/* Keep menu items inside the sidebar */
 .sidebar .nav-item {
     min-width: 0;
     max-width: 100%;
 }
 
-/* keeps the email/account link inside sidebar*/
+/* Keep the email/account link inside the sidebar */
 .sidebar .account-link {
     display: flex;
     width: 100%;
@@ -135,12 +147,12 @@ html[data-bs-theme="dark"] {
     overflow: hidden;
 }
 
-/* keeps icon the same */
+/* Preserve the account icon size */
 .sidebar .account-link .bi {
     flex-shrink: 0;
 }
 
-/* Shorten long email addresses with ... */
+/* Shorten long email addresses with an ellipsis */
 .sidebar .account-email {
     display: block;
     flex: 1 1 0;
@@ -149,4 +161,28 @@ html[data-bs-theme="dark"] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+/* Maintain accessible secondary button contrast in Dark Mode */
+html[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #c5cddd;
+    --bs-btn-border-color: #9aa8c2;
+    --bs-btn-hover-color: #0D193A;
+    --bs-btn-hover-bg: #c5cddd;
+    --bs-btn-hover-border-color: #c5cddd;
+    --bs-btn-active-color: #0D193A;
+    --bs-btn-active-bg: #c5cddd;
+    --bs-btn-active-border-color: #c5cddd;
+    --bs-btn-focus-shadow-rgb: 197, 205, 221;
+}
+/* Maintain accessible primary outline button contrast in Dark Mode */
+html[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #8ab4f8;
+    --bs-btn-border-color: #8ab4f8;
+    --bs-btn-hover-color: #0D193A;
+    --bs-btn-hover-bg: #8ab4f8;
+    --bs-btn-hover-border-color: #8ab4f8;
+    --bs-btn-active-color: #0D193A;
+    --bs-btn-active-bg: #8ab4f8;
+    --bs-btn-active-border-color: #8ab4f8;
+    --bs-btn-focus-shadow-rgb: 138, 180, 248;
 }
