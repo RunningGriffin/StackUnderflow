@@ -1,8 +1,13 @@
 
 @using ClassMate.Data
 
+@* This is a reusable component for displaying individual courses and
+options to interact with them. *@
 <div class="card mb-2 p-3"
      style="@($"border-left: 5px solid {Course.Color}")">
+    @* Creates colored border on left side of container. Course color
+    is selected by the user. *@
+
 
     <div class="d-flex justify-content-between align-items-start">
 
@@ -12,6 +17,8 @@
             <p class="mb-0">@Course.Instructor</p>
         </div>
 
+        @* This if statement determines which buttons to display. If archived,
+        displays different buttons than an active course. *@
         @if (Course.IsArchived)
         {
             <div class="d-flex flex-column align-items-end gap-2">
@@ -24,6 +31,8 @@
                         @onclick="() => OnRestore.InvokeAsync(Course.Id)">
                     Restore
                 </button>
+
+                @* The URL uses Course.Id to navigate to the specific course's notes *@
                 <a class="btn btn-outline-primary btn-sm"
                 href="@($"/courses/{Course.Id}/notes")">
                     View Notes
@@ -69,6 +78,8 @@
         </div>
     }
 
+
+@* Delete Confirmation Modal : Only displays when delete button has been pressed.*@
     @if (IsDeletePending && !Course.IsArchived)
     {
         <div class="mt-3">
@@ -100,26 +111,37 @@
 
 @code {
     [Parameter]
+    // The Course object to display in the card
     public Course Course { get; set; } = default!;
 
     [Parameter]
+    // Indicates whether the delete confirmation is pending
     public bool IsDeletePending { get; set; }
 
     [Parameter]
+    // Event callback for editing the course
     public EventCallback<Course> OnEdit { get; set; }
 
     [Parameter]
+    // Event callback for requesting deletion of the course
     public EventCallback<int> OnDeleteRequested { get; set; }
 
     [Parameter]
+    // Event callback for confirming deletion of the course
     public EventCallback<int> OnDeleteConfirmed { get; set; }
 
     [Parameter]
+    // Event callback for canceling deletion of the course
     public EventCallback OnDeleteCanceled { get; set; }
 
     [Parameter]
+    // Event callback for archiving the course
     public EventCallback<int> OnArchive { get; set; }
 
     [Parameter]
+    // Event callback for restoring the course from archive
     public EventCallback<int> OnRestore { get; set; }
+    // The above EventCallbacks allow the parent component
+    // to handle the actions taken in this CourseCard component,
+    //such as editing, deleting, archiving, and restoring courses.
 }

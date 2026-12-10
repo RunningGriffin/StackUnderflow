@@ -1,7 +1,11 @@
 
 @using ClassMate.Data
 
+@* This component is a reusable form for adding or editing courses *@
 <div class="card mt-3 p-3">
+    @* IsEditing? below is a way to write if/else statement (short-hand) *@
+    @* If editing is true, display "Edit Course", otherwise display "New Course" *@
+    @* @bind binds the input elements to the CourseModel properties *@
     <h2 class="h3">@(IsEditing ? "Edit Course" : "New Course")</h2>
 
     <div class="mb-3">
@@ -58,6 +62,7 @@
             class="btn btn-success"
             @onclick="OnSave">
         @(IsEditing ? "Save Changes" : "Add Course")
+        @* If/else statement shorthand *@
     </button>
 
     @if (!string.IsNullOrEmpty(ErrorMessage))
@@ -66,16 +71,22 @@
     }
 </div>
 
+
 @code {
     [Parameter]
     public Course CourseModel { get; set; } = default!;
+    // Has the course information used by the form.
 
     [Parameter]
     public bool IsEditing { get; set; }
+    // Determines if the form is editing or creating a course.
 
     [Parameter]
     public string ErrorMessage { get; set; } = "";
+    // Holds any error messages to display to user.
 
     [Parameter]
     public EventCallback OnSave { get; set; }
+    // Event callback for when the save button is clicked. (notifies parent component)
+    // Parent handles saving logic, information is not saved here.
 }

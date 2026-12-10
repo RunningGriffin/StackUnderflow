@@ -8,11 +8,13 @@
 @attribute [Authorize]
 
 @inject ClassMate.Services.CourseService CourseService
+@*Authenticates user to make sure it only pulls the user's courses*@
 @inject AuthenticationStateProvider AuthStateProvider
 
 
 
-
+@*Parent Component for Course Feature*@
+@*Uses components and services to manage courses.*@
 <PageTitle>My Courses</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -20,7 +22,7 @@
         <h1>My Courses</h1>
         <p>Manage your courses for this semester.</p>
     </div>
-
+    @*This will either show the form or hide it*@
     <button type="button"
             class="btn btn-primary rounded-circle"
             style="width: 44px; height: 44px;"
@@ -32,6 +34,7 @@
 </div>
 
 
+@*This is where the course will actually be saved.*@
 @if (showForm)
 {
     <CourseForm
@@ -44,14 +47,14 @@
 
 <h2 class=" h3 mt-4">Active Courses</h2>
 
- 
+
 @if (!string.IsNullOrEmpty(deleteError))
 {
-    @*this makes it possible to display errors*@
+    @*this makes it possible to display errors if deleting fails for whatever reason.*@
     <p class="text-danger" role="alert">@deleteError</p>
 }
 
-
+@*Shows only active courses.*@
 @foreach (var course in courses.Where(c => !c.IsArchived))
 {
     <CourseCard
@@ -72,6 +75,7 @@
 
     <h2 class="h3 mb-0">Archived Courses</h2>
 
+    @*This allows users to hide or show archived courses. Active courses are always shown.*@
     <button type="button"
             class="btn btn-outline-secondary"
             @onclick="ToggleArchivedCourses"
@@ -117,18 +121,24 @@
 
 
 @code {
+
+    // Variables to manage the state of the component
     private bool showForm = false;
     private bool showArchivedCourses = false;
 
+    // Keeps track of the course being edited or deleted
     private int? editingCourseId = null;
     private int? pendingDeleteId = null;
 
+    // Different error messages
     private string errorMessage = "";
     private string deleteError = "";
     private string archiveError = "";
 
+    // List of courses for the current user.
     private List<Course> courses = new();
 
+    // Course object with default values for theh form.
     private Course newCourse = new()
     {
         Color = "#3b82f6",
@@ -136,6 +146,7 @@
         Year = DateTime.Today.Year
     };
 
+    // Loads the courses when the component is initialized.
     protected override async Task OnInitializedAsync()
     {
         await LoadCourses();
@@ -165,6 +176,7 @@
         courses = await CourseService.GetCoursesAsync(userId);
     }
 
+    // Toggles the visibility of the course form.
     private void ToggleForm()
     {
         if (showForm)
@@ -179,6 +191,7 @@
         }
     }
 
+    // Resets the form to its default state.
     private void ResetForm()
     {
         newCourse = new Course
@@ -215,6 +228,8 @@
             return;
         }
 
+        // Tells whether to create a new course or update an existing
+        //one based on the presence of editingCourseId.
         bool saved = await CourseService.SaveCourseAsync(
             userId, newCourse, editingCourseId);
 
@@ -224,11 +239,16 @@
             return;
         }
 
+        //After saving or updating it clears and closes the form.
         ResetForm();
         showForm = false;
         await LoadCourses();
     }
 
+    // Makes a copy of the course information so that it does not
+    // change the original course until the user saves the changes.
+    // It also makes it so they can cancel the changes and not lose
+    // the original course information.
     private void EditCourse(Course course)
     {
         editingCourseId = course.Id;
@@ -247,21 +267,26 @@
         showForm = true;
     }
 
+    // Asks the user to confirm deletion of a course.
     private void AskToDelete(int courseId)
     {
         pendingDeleteId = courseId;
         deleteError = "";
     }
 
+    // Cancels the deletion process and resets the state.
     private void CancelDelete()
     {
         pendingDeleteId = null;
         deleteError = "";
     }
 
-    // DELETE
+    // DELETE: Deletes a course if the user confirms the deletion.
+    // It will delete related data such as assignments and notes
+    // associated with the course.
     private async Task DeleteCourse(int courseId)
     {
+        //Checks to make sure the user is trying to delete the correct course.
         if (pendingDeleteId != courseId)
             return;
 
@@ -285,6 +310,7 @@
         pendingDeleteId = null;
         deleteError = "";
 
+        // If the course being edited is deleted, reset the form and hide it.
         if (editingCourseId == courseId)
         {
             ResetForm();
@@ -294,6 +320,7 @@
         await LoadCourses();
     }
 
+    // Toggles the visibility of archived courses.
     private void ToggleArchivedCourses()
     {
         showArchivedCourses = !showArchivedCourses;
