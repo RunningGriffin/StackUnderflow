@@ -11,13 +11,15 @@
 @inject CourseService CourseService
 @inject NoteService NoteService
 
-
+@*Parent component for managing notes. Uses NoteForm, NoteCard, and NoteService*@
 <PageTitle>My Notes</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h1>My Notes</h1>
     </div>
+
+    @*Changes button whether form is open or closed*@
     <button type="button"
             class="btn btn-primary rounded-circle"
             style="width: 44px; height: 44px;"
@@ -28,6 +30,7 @@
     </button>
 </div>
 
+@*Allows user to filter notes by course*@
 <div class="mb-3">
     <label for="course-filter" class="form-label">
         Filter by Course
@@ -46,7 +49,7 @@
     </select>
 </div>
 
-
+@*Information passed to NoteForm*@
 @if (showForm)
 {
    <NoteForm NewNote="newNote" Courses="courses" OnSave="Save" IsEditing="editingNoteId.HasValue"/>
@@ -64,13 +67,16 @@
     <p class="text-danger" role="alert">@deleteError</p>
 }
 
+@*Display the list of notes*@
 @foreach (var note in notes.Where(n => selectedCourseId == 0 || n.CourseId == selectedCourseId))
 {
+    @*gets course name and color associated with note*@
     var course = courses.FirstOrDefault(c => c.Id == note.CourseId);
 
-    <NoteCard Note="note" 
-    OnEdit="EditNote" 
-    CourseName="@(course?.Name ?? "Unknown Course")" 
+    @*Passes information to NoteCard*@
+    <NoteCard Note="note"
+    OnEdit="EditNote"
+    CourseName="@(course?.Name ?? "Unknown Course")"
     CourseColor="@(course?.Color ?? "#6c757d")"
     IsDeletePending="@(pendingDeleteId == note.Id)"
     OnDeleteRequested="AskToDelete"
@@ -81,19 +87,23 @@
 
 @code{
     [Parameter]
-    public int? CourseId { get; set; }      
+    public int? CourseId { get; set; }
+    // Variables used to manage the form and information.
     private bool showForm = false;
     private Note newNote = new();
     private string errorMessage = "";
     private List<Course> courses = new();
     private int? editingNoteId = null;
     private List<Note> notes = new();
-    
+
+    // Variables used to manage the delete confirmation and information.
     private int? pendingDeleteId = null;
     private string deleteError = "";
+
+    // Variable that keeps track of selected course for filtering notes. 0 means no filter.
     private int selectedCourseId = 0;
 
-
+    // Toggles the visibility of the note form. If the form is being closed, it resets the form fields.
     private void ToggleForm()
     {
         if(showForm)
@@ -108,17 +118,23 @@
         }
     }
 
+    // Resets the form fields and clears any error messages. This is called when the form is closed or after a note is saved.
     private void ResetForm()
     {
         newNote = new Note();
         editingNoteId = null;
         errorMessage = "";
     }
+
+    // Blazor lifecycle method that is called when the component is
+    // initialized. It loads the list of courses and notes for the current user.
     protected override async Task OnInitializedAsync()
     {
         await LoadCourses();
         await LoadNotes();
     }
+
+    // Gets logged in users courses.
     private async Task LoadCourses()
     {
         var userId = await GetUserIdAsync();
@@ -132,6 +148,7 @@
         courses = await CourseService.GetCoursesAsync(userId);
     }
 
+    //READ: Gets logged in user notes.
     private async Task LoadNotes()
     {
         var userId = await GetUserIdAsync();
@@ -154,7 +171,9 @@
             ClaimTypes.NameIdentifier);
     }
 
-
+    // CREATE or Update: Validates the note information and saves it
+    // using the NoteService. If the save is successful, it resets the
+    // form and reloads the notes.
     private async Task Save()
     {
         errorMessage = "";
@@ -167,7 +186,7 @@
             errorMessage = "Please select a course.";
             return;
         }
-        
+
         var userId = await GetUserIdAsync();
 
         if (string.IsNullOrEmpty(userId))
@@ -176,6 +195,7 @@
             return;
         }
 
+        // Tells whether it is editing or creating a note.
         bool saved = await NoteService.SaveNoteAsync(
             userId, newNote, editingNoteId);
 
@@ -185,16 +205,20 @@
             return;
         }
 
+        // Resets and closes form after saving.
         ResetForm();
         showForm = false;
         await LoadNotes();
-    
+
     }
 
+    // Opens the form with selected notes information.
     private void EditNote(Note note)
     {
         editingNoteId = note.Id;
 
+        // Makes a copy of the note so if they decide to cancel
+        // the changes, it will not effect the original note.
         newNote = new Note
         {
             Title = note.Title,
@@ -220,8 +244,10 @@
         deleteError = "";
     }
 
+    //Uses NoteService to delete note.
     private async Task DeleteNote(int noteId)
     {
+        //Makes sure the correct note is being deleted.
         if (pendingDeleteId != noteId)
             return;
 

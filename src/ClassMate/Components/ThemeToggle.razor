@@ -5,6 +5,8 @@
 @inject ThemeService ThemeService
 @inject IJSRuntime JS
 
+@*Reusable component that allows user to change theme*@
+
 <div class="d-flex gap-2">
     <button type="button"
             class="btn btn-outline-secondary"
@@ -20,6 +22,9 @@
 </div>
 
 @code {
+
+    // Saves the user's theme preference and updates
+    // the appearance without reloading the page.
     private async Task ChangeThemeAsync(Theme theme)
     {
         await ThemeService.SaveThemeAsync(theme);
@@ -32,6 +37,7 @@
         {
             themeName = "light";
         }
+        // Calls the applyTheme function in theme.j
         await JS.InvokeVoidAsync("applyTheme", themeName);
     }
 }

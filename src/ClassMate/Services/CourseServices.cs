@@ -2,9 +2,14 @@ using ClassMate.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClassMate.Services;
-
+// Course Service class handles CRUD operations and commuunication between
+// course compenents and the database.
 public class CourseService
 {
+    // Scope creates a space for working with the database. Each
+    // method creates a new scope to ensure that the database context is
+    // properly disposed of after use, preventing memory leaks and ensuring
+    // that each operation has a fresh context to work with.
     private readonly IServiceScopeFactory _scopeFactory;
 
     public CourseService(IServiceScopeFactory scopeFactory)
@@ -20,7 +25,8 @@ public class CourseService
             .GetRequiredService<ApplicationDbContext>();
 
         return await db.Courses
-            .AsNoTracking()
+            .AsNoTracking() //Tells framework to not track changes for those objects, helps
+            //performance and memory usage. We don't need to track because this is the Read Only part.
             .Where(c => c.UserId == userId)
             .OrderBy(c => c.Name)
             .ToListAsync();
@@ -33,7 +39,9 @@ public class CourseService
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider
             .GetRequiredService<ApplicationDbContext>();
-
+        //If there is an editing ID, it update the existing course
+        //,else it creates a new course. Also, it checks to see if course
+        //belongs to the user.
         if (editingId.HasValue)
         {
             var existing = await db.Courses
@@ -72,7 +80,7 @@ public class CourseService
         return true;
     }
 
-    // Delete a course 
+    // Delete a course
     public async Task<bool> DeleteCourseAsync(
         int courseId, string userId)
     {
@@ -80,6 +88,9 @@ public class CourseService
         var db = scope.ServiceProvider
             .GetRequiredService<ApplicationDbContext>();
 
+        // It checks to see if the course exists and belongs to the user,
+        //  if so it will delete the course and all related assignments,
+        // notes, and study sessions.
         var course = await db.Courses
             .Include(c => c.Assignments)
             .Include(c => c.Notes)
@@ -101,7 +112,7 @@ public class CourseService
         return true;
     }
 
-    // Aarchive or restore course
+    // Archive or restore course
     public async Task<bool> SetArchiveStatusAsync(
         int courseId, string userId, bool isArchived)
     {

@@ -109,7 +109,7 @@
     display: block;
 }
 
-
+/* Keeps navigation icons consistently sized and centered. */
 .bi.nav-menu-icon {
     font-size: 1.25rem;
     line-height: 1;
