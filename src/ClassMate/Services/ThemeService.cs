@@ -3,11 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClassMate.Services;
 
+// Handles retrieving and saving the user's theme preference.
 public sealed class ThemeService(
     IServiceScopeFactory scopeFactory,
     CurrentUser currentUser)
 {
-
+    // Gets the logged-in user's ID and retrieves their theme.
     public async Task<Theme> GetThemeAsync()
     {
         var userId = await currentUser.GetRequiredUserIdAsync();
@@ -15,6 +16,7 @@ public sealed class ThemeService(
         return await GetThemeAsync(userId);
     }
 
+    // Retrieves the theme for the logged-in user.
     public async Task<Theme> GetThemeAsync(string userId)
     {
         using var scope = scopeFactory.CreateScope();
@@ -24,10 +26,11 @@ public sealed class ThemeService(
             .AsNoTracking()
             .SingleOrDefaultAsync(s => s.UserId == userId);
 
+        // Defaults to light mode if no theme is set.
         return settings?.Theme ?? Theme.Light;
     }
 
-
+    // Saves the theme for the logged-in user.
     public async Task SaveThemeAsync(Theme theme)
     {
         var userId = await currentUser.GetRequiredUserIdAsync();
@@ -46,6 +49,4 @@ public sealed class ThemeService(
         settings.Theme = theme;
         await db.SaveChangesAsync();
     }
-
-
 }
