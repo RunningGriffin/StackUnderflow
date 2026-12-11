@@ -1,8 +1,8 @@
  @using ClassMate.Data
-    
-    
+
+@*Reusable component for displaying and interacting with a note*@
 <div class="card p-3 mb-2" style="border-left: 6px solid @CourseColor;">
-    
+
     <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
         <h5 class="mb-0">@Note.Title</h5>
 
@@ -10,11 +10,12 @@
             @CourseName
         </span>
     </div>
-
+    @* Display the note content, expanded or previewed *@
     <p style="white-space: pre-wrap; overflow-wrap: anywhere;">
         @(isExpanded ? Note.Content : GetPreview(Note.Content))
     </p>
     <div class="d-flex flex-row gap-2">
+        @* Only shows view note button if note is longer than 100 characters*@
         @if (Note.Content.Length > 100)
         {
             <button type="button"
@@ -36,7 +37,7 @@
         </button>
     </div>
 
-    @* This section displays the delete confirmation modal,
+    @* This section displays the delete confirmation,
     It is shown when the user requests to delete a note, to
     verify that they really want to delete it. *@
     @if (IsDeletePending)
@@ -65,36 +66,37 @@
 </div>
 
 @code {
+    // The note to display in the card.
     [Parameter]
     public Note Note {get; set;} = new();
-    
+    // Tells the parent component that the user has clicked the edit button.
     [Parameter]
     public EventCallback<Note> OnEdit { get; set; }
-    
+    // Connects the note to the course to get color and name.
     [Parameter]
     public string CourseName {get; set;} = "";
 
     [Parameter]
     public string CourseColor {get; set;} = "#6c757d";
-
+    // Tells the parent component that the user has requested to delete the note.
     [Parameter]
     public bool IsDeletePending { get; set; }
 
     [Parameter]
     public EventCallback<int> OnDeleteRequested { get; set; }
-    
+
     [Parameter]
     public EventCallback<int> OnDeleteConfirmed { get; set; }
 
     [Parameter]
     public EventCallback OnDeleteCanceled { get; set; }
-
+    // Keeps track of whether the note content is expanded or not.
     private bool isExpanded = false;
     private void ToggleExpanded()
     {
         isExpanded = !isExpanded;
     }
-
+    // Returns full note if under 100 characters, else it returns the first 100 characters followed by....
     private string GetPreview(string content)
     {
         if (content.Length <= 100)
@@ -106,5 +108,5 @@
     }
 
 
-    
+
 }

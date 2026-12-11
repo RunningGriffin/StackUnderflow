@@ -1,7 +1,9 @@
 @using ClassMate.Data
 
+@* Reusable form for creating or editing notes. *@
  @* Note form goes here if someone clicks + *@
     <div class="card p-3 mb-3">
+        @* If/else statement*@
         <h3>@(IsEditing ? "Edit Note" : "New Note")</h3>
 
         <div class="mb-3">
@@ -27,11 +29,12 @@
             </textarea>
         </div>
 
+         @* Loops through the list of courses to create the dropdown options. *@
         <div class="mb-3">
             <label for="note-course" class='form-label'>
                 Course
             </label>
-            <select id="note-course" 
+            <select id="note-course"
                 class="form-select"
                 @bind="NewNote.CourseId">
                 <option value="0">Select a Course</option>
@@ -41,7 +44,7 @@
                 }
             </select>
         </div>
-        <button type="button" 
+        <button type="button"
             class="btn btn-primary"
             @onclick="OnSave">
             @(IsEditing ? "Save Changes" : "Save Note")
@@ -50,15 +53,16 @@
 
 
 @code {
+    // Contains the note information used by the form.
     [Parameter]
     public Note NewNote { get; set; } = new();
-
+    // List of courses to populate the dropdown menu.
     [Parameter]
     public List<Course> Courses { get; set; } = new();
-
+    // Tells the parent component that the user has clicked the save button.
     [Parameter]
     public EventCallback OnSave { get; set; }
-
+    // Tells form if it is creating or editing note
     [Parameter]
     public bool IsEditing {get; set; }
 }
