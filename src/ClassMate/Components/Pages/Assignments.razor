@@ -91,6 +91,56 @@
 }
 else
 {
+    @* ---- KAN-20: search and filter ---- *@
+    <div class="row g-2 mb-3" role="search">
+        <div class="col-12 col-md-4">
+            <label for="assignment-search" class="form-label">Search assignments</label>
+            <input id="assignment-search" type="search" class="form-control"
+                   placeholder="Title or course"
+                   @bind="searchText" @bind:event="oninput" />
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter-course" class="form-label">Course</label>
+            <select id="filter-course" class="form-select" @bind="filterCourseId">
+                <option value="0">All courses</option>
+                @foreach (var course in courses)
+                {
+                    <option value="@course.Id">@course.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter-priority" class="form-label">Priority</label>
+            <select id="filter-priority" class="form-select" @bind="filterPriority">
+                <option value="">Any priority</option>
+                <option value="@Priority.High">High</option>
+                <option value="@Priority.Medium">Medium</option>
+                <option value="@Priority.Low">Low</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="filter-status" class="form-label">Status</label>
+            <select id="filter-status" class="form-select" @bind="filterStatus">
+                <option value="@StatusFilter.All">Any status</option>
+                <option value="@StatusFilter.Incomplete">Incomplete</option>
+                <option value="@StatusFilter.Complete">Complete</option>
+                <option value="@StatusFilter.Overdue">Overdue</option>
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2 d-flex align-items-end">
+            @if (HasActiveFilters)
+            {
+                <button type="button" class="btn btn-outline-secondary" @onclick="ClearFilters">
+                    Clear filters
+                </button>
+            }
+        </div>
+    </div>
+
     <div class="mb-3">
         <label for="assignment-sort" class="form-label">Sort assignments by</label>
         <select id="assignment-sort" class="form-select w-auto" @bind="assignmentSort">
@@ -100,71 +150,91 @@ else
     </div>
 
     var today = Clock.Today;
+    var results = SortedAssignments.ToList();
 
-    <ul class="list-group">
-        @foreach (var item in SortedAssignments)
+    @if (results.Count == 0)
+    {
+        <p role="status">
+            No assignments match your search.
+            <button type="button" class="btn btn-link p-0 align-baseline" @onclick="ClearFilters">
+                Clear filters
+            </button>
+        </p>
+    }
+    else
+    {
+        @if (HasActiveFilters)
         {
-            var isOverdue = !item.Completed && item.DueDate.Date < today;
+            <p class="text-muted" role="status">
+                Showing @results.Count of @savedAssignments.Count assignments
+            </p>
+        }
 
-            <li class="list-group-item @(isOverdue ? "list-group-item-danger" : "")" @key="item.Id">
-                <strong>@item.Title</strong>
-                <div>
-                    @item.Course.Name · Due @item.DueDate.ToString("MMM d, yyyy")
-                </div>
+        <ul class="list-group">
+            @foreach (var item in results)
+            {
+                var isOverdue = !item.Completed && item.DueDate.Date < today;
 
-                <PriorityBadge Priority="@item.Priority" />
-
-                @if (item.Completed)
-                {
-                    <span class="badge text-bg-success ms-1">Complete</span>
-                }
-                else if (isOverdue)
-                {
-                    <span class="badge text-bg-danger ms-1">Overdue</span>
-                }
-
-                <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                        disabled="@isBusy"
-                        @onclick="() => SetCompletionAsync(item, !item.Completed)">
-                    @(item.Completed ? "Mark incomplete" : "Mark complete")
-                    <span class="visually-hidden">: @item.Title</span>
-                </button>
-
-                <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                        disabled="@isBusy" @onclick="() => StartEdit(item)">
-                    Edit
-                    <span class="visually-hidden">@item.Title</span>
-                </button>
-
-                @if (pendingDeleteId == item.Id)
-                {
-                    <div class="mt-2">
-                        <span>Delete “@item.Title”?</span>
-
-                        <button type="button" class="btn btn-sm btn-danger ms-2"
-                                disabled="@isBusy"
-                                @onclick="() => DeleteAssignmentAsync(item)">
-                            Confirm delete
-                        </button>
-
-                        <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                                disabled="@isBusy"
-                                @onclick="() => pendingDeleteId = null">
-                            Cancel
-                        </button>
+                <li class="list-group-item @(isOverdue ? "list-group-item-danger" : "")" @key="item.Id">
+                    <strong>@item.Title</strong>
+                    <div>
+                        @item.Course.Name · Due @item.DueDate.ToString("MMM d, yyyy")
                     </div>
-                }
-                else
-                {
-                    <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                            disabled="@isBusy" @onclick="() => pendingDeleteId = item.Id">
-                        Delete
+
+                    <PriorityBadge Priority="@item.Priority" />
+
+                    @if (item.Completed)
+                    {
+                        <span class="badge text-bg-success ms-1">Complete</span>
+                    }
+                    else if (isOverdue)
+                    {
+                        <span class="badge text-bg-danger ms-1">Overdue</span>
+                    }
+
+                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
+                            disabled="@isBusy"
+                            @onclick="() => SetCompletionAsync(item, !item.Completed)">
+                        @(item.Completed ? "Mark incomplete" : "Mark complete")
+                        <span class="visually-hidden">: @item.Title</span>
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-primary ms-2"
+                            disabled="@isBusy" @onclick="() => StartEdit(item)">
+                        Edit
                         <span class="visually-hidden">@item.Title</span>
                     </button>
-                }
-            </li>
-        }
-    </ul>
+
+                    @if (pendingDeleteId == item.Id)
+                    {
+                        <div class="mt-2">
+                            <span>Delete “@item.Title”?</span>
+
+                            <button type="button" class="btn btn-sm btn-danger ms-2"
+                                    disabled="@isBusy"
+                                    @onclick="() => DeleteAssignmentAsync(item)">
+                                Confirm delete
+                            </button>
+
+                            <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
+                                    disabled="@isBusy"
+                                    @onclick="() => pendingDeleteId = null">
+                                Cancel
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-danger ms-2"
+                                disabled="@isBusy" @onclick="() => pendingDeleteId = item.Id">
+                            Delete
+                            <span class="visually-hidden">@item.Title</span>
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    }
 }
 
 @code {
@@ -178,18 +248,72 @@ else
     private InputText? titleInput;
     private bool focusTitleAfterRender;
 
+    // KAN-20: search and filter state
+    private string searchText = "";
+    private int filterCourseId;
+    private Priority? filterPriority;
+    private StatusFilter filterStatus = StatusFilter.All;
+
     private enum AssignmentSort
     {
         DueDate,
         Priority
     }
 
+    private enum StatusFilter
+    {
+        All,
+        Incomplete,
+        Complete,
+        Overdue
+    }
+
+    private bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(searchText) ||
+        filterCourseId != 0 ||
+        filterPriority.HasValue ||
+        filterStatus != StatusFilter.All;
+
+    private void ClearFilters()
+    {
+        searchText = "";
+        filterCourseId = 0;
+        filterPriority = null;
+        filterStatus = StatusFilter.All;
+    }
+
+    // The list is already loaded for this student, so filtering happens in memory.
+    // Every active filter must match. Search ignores case and matches part of a word
+    // in the title or the course name.
+    private IEnumerable<Assignment> FilteredAssignments
+    {
+        get
+        {
+            var today = Clock.Today;
+            var term = searchText.Trim();
+
+            return savedAssignments.Where(item =>
+                (term.Length == 0
+                    || item.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
+                    || item.Course.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                && (filterCourseId == 0 || item.CourseId == filterCourseId)
+                && (!filterPriority.HasValue || item.Priority == filterPriority.Value)
+                && filterStatus switch
+                {
+                    StatusFilter.Complete => item.Completed,
+                    StatusFilter.Incomplete => !item.Completed,
+                    StatusFilter.Overdue => !item.Completed && item.DueDate.Date < today,
+                    _ => true
+                });
+        }
+    }
+
     // The query orders by due date, then title, then id. OrderBy is a
     // stable sort, so ties on priority keep that order. The Priority enum is
     // declared High, Medium, Low
     private IEnumerable<Assignment> SortedAssignments => assignmentSort == AssignmentSort.Priority
-        ? savedAssignments.OrderBy(item => item.Priority)
-        : savedAssignments;
+        ? FilteredAssignments.OrderBy(item => item.Priority)
+        : FilteredAssignments;
 
     private bool HasPastDueDate =>
         draft.DueDate is DateTime date && date.Date < Clock.Today;
