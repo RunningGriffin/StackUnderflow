@@ -163,6 +163,7 @@ else
     }
     else
     {
+	
         @if (HasActiveFilters)
         {
             <p class="text-muted" role="status">
@@ -192,50 +193,57 @@ else
                         <span class="badge text-bg-danger ms-1">Overdue</span>
                     }
 
-                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                            disabled="@isBusy"
-                            @onclick="() => SetCompletionAsync(item, !item.Completed)">
-                        @(item.Completed ? "Mark incomplete" : "Mark complete")
-                        <span class="visually-hidden">: @item.Title</span>
-                    </button>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                disabled="@isBusy"
+                                @onclick="() => SetCompletionAsync(item, !item.Completed)">
+                            @(item.Completed ? "Mark incomplete" : "Mark complete")
+                            <span class="visually-hidden">: @item.Title</span>
+                        </button>
 
-                    <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                            disabled="@isBusy" @onclick="() => StartEdit(item)">
-                        Edit
-                        <span class="visually-hidden">@item.Title</span>
-                    </button>
-
-                    @if (pendingDeleteId == item.Id)
-                    {
-                        <div class="mt-2">
-                            <span>Delete “@item.Title”?</span>
-
-                            <button type="button" class="btn btn-sm btn-danger ms-2"
-                                    disabled="@isBusy"
-                                    @onclick="() => DeleteAssignmentAsync(item)">
-                                Confirm delete
-                            </button>
-
-                            <button type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                                    disabled="@isBusy"
-                                    @onclick="() => pendingDeleteId = null">
-                                Cancel
-                            </button>
-                        </div>
-                    }
-                    else
-                    {
-                        <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                disabled="@isBusy" @onclick="() => pendingDeleteId = item.Id">
-                            Delete
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                disabled="@isBusy" @onclick="() => StartEdit(item)">
+                            Edit
                             <span class="visually-hidden">@item.Title</span>
                         </button>
-                    }
+
+                        @if (pendingDeleteId == item.Id)
+                        {
+                            <div class="d-flex flex-wrap align-items-center gap-2"
+                                 role="group" aria-label="Delete confirmation">
+                                <span>Delete “@item.Title”?</span>
+
+                                <button type="button" class="btn btn-sm btn-danger"
+                                        disabled="@isBusy"
+                                        @onclick="() => DeleteAssignmentAsync(item)">
+                                    Confirm delete
+                                    <span class="visually-hidden">: @item.Title</span>
+                                </button>
+
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        disabled="@isBusy"
+                                        @onclick="() => pendingDeleteId = null">
+                                    Cancel
+                                    <span class="visually-hidden"> deletion of @item.Title</span>
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    disabled="@isBusy"
+                                    @onclick="() => pendingDeleteId = item.Id">
+                                Delete
+                                <span class="visually-hidden">@item.Title</span>
+                            </button>
+                        }
+                    </div>
                 </li>
             }
         </ul>
     }
 }
+
 
 @code {
     private AssignmentDraft draft = new();
